@@ -109,13 +109,16 @@ const faqSchema = {
       </button>
     </div>
 
-    <img
-      src={artikel.image}
-      alt={artikel.alt}
-      class="mt-6 aspect-[16/9] w-full rounded-[20px] border border-line object-cover shadow-[0_16px_40px_rgba(88,41,58,0.08)]"
-      loading="eager"
-      fetchpriority="high"
-    />
+    <div class="relative mt-6 aspect-[16/9] overflow-hidden rounded-[20px] border border-line shadow-[0_16px_40px_rgba(88,41,58,0.08)]">
+      <img
+        src={artikel.image}
+        alt={artikel.alt}
+        data-parallax="16"
+        class="absolute inset-x-0 -top-[14%] h-[128%] w-full object-cover"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
 
     <div class="mt-8 grid gap-8 lg:grid-cols-[1fr_300px]">
       <div>

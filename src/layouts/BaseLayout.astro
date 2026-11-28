@@ -338,5 +338,59 @@ const siteSchema = {
       });
       applyNmLang(savedLang);
     </script>
+    <script>
+      // Parallax engine: transform-only, batched in one rAF, disabled for reduced motion.
+      (() => {
+        const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+        const items = [];
+        document.querySelectorAll("[data-parallax]").forEach((el) => {
+          const speed = parseFloat(el.getAttribute("data-parallax"));
+          if (speed) items.push({ el, speed });
+        });
+        if (items.length === 0) return;
+
+        let vh = window.innerHeight;
+        let frame = 0;
+
+        const paint = () => {
+          frame = 0;
+          if (mq.matches) {
+            items.forEach((i) => i.el.style.removeProperty("--nm-px"));
+            return;
+          }
+          // Measure pass first, write pass second, so reads never see our own writes.
+          const measured = items.map((i) => {
+            const rect = i.el.getBoundingClientRect();
+            const applied = parseFloat(i.el.style.getPropertyValue("--nm-px")) || 0;
+            // Undo our own translate so the element's motion never feeds back.
+            return { el: i.el, speed: i.speed, base: rect.top - applied + rect.height / 2, h: rect.height };
+          });
+          const half = vh / 2;
+          for (const m of measured) {
+            let p = (half - m.base) / ((vh + m.h) / 2);
+            if (p > 1) p = 1;
+            else if (p < -1) p = -1;
+            m.el.style.setProperty("--nm-px", (p * m.speed).toFixed(1) + "px");
+          }
+        };
+
+        const request = () => {
+          if (!frame) frame = requestAnimationFrame(paint);
+        };
+
+        window.addEventListener("scroll", request, { passive: true });
+        window.addEventListener(
+          "resize",
+          () => {
+            vh = window.innerHeight;
+            request();
+          },
+          { passive: true }
+        );
+        window.addEventListener("load", request);
+        if (typeof mq.addEventListener === "function") mq.addEventListener("change", request);
+        request();
+      })();
+    </script>
   </body>
 </html>

@@ -403,11 +403,20 @@ details.faq-nm p {
   transform: translateY(24px);
   transition:
     opacity 0.7s ease,
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease;
 }
 [data-reveal].is-visible {
   opacity: 1;
   transform: none;
+}
+
+/* Parallax layers. JS writes --nm-px as a px translate inside one rAF pass.
+   Do not put data-reveal or transform utilities (hover, rotate, translate) on the
+   same element, they would fight over the transform property. */
+[data-parallax] {
+  transform: translate3d(0, var(--nm-px, 0px), 0);
+  will-change: transform;
 }
 
 /* Rich article typography */
@@ -526,6 +535,10 @@ details.faq-nm p {
     opacity: 1 !important;
     transform: none !important;
   }
+  [data-parallax] {
+    transform: none !important;
+    will-change: auto;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -541,5 +554,9 @@ details.faq-nm p {
   [data-reveal] {
     opacity: 1;
     transform: none;
+  }
+  [data-parallax] {
+    transform: none !important;
+    will-change: auto;
   }
 }
