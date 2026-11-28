@@ -1,6 +1,6 @@
 # NurturaMom
 
-> Teman Sehat Ibu dan Anak. Informasi kehamilan, persalinan, nifas, dan kesehatan bayi dalam Bahasa Indonesia, ditinjau bidan bersertifikat.
+> Teman Sehat Ibu dan Anak. Informasi kehamilan, persalinan, nifas, dan kesehatan bayi dalam Bahasa Indonesia.
 
 - Beranda: https://nurturamom.com/
 - Kalender Kehamilan dan Kalkulator HPL: https://nurturamom.com/kalender-kehamilan

@@ -26,7 +26,6 @@ const related = [
 ].slice(0, 3);
 const sources = toSourceLinks(artikel.sumber);
 const pageUrl = "https://nurturamom.com/artikel/" + artikel.slug;
-const REVIEWED_ISO = "2026-11-23";
 
 const articleSchema = {
   "@context": "https://schema.org",
@@ -56,7 +55,6 @@ const faqSchema = {
   image={artikel.image}
   crumbLabel={artikel.title}
   articlePublished={artikel.dateISO}
-  articleModified={REVIEWED_ISO}
   articleSection={artikel.category}
 >
   <Fragment slot="head">

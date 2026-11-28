@@ -24,7 +24,7 @@ export function GET(): Response {
   <channel>
     <title>NurturaMom: Artikel Ibu dan Anak</title>
     <link>https://nurturamom.com/artikel</link>
-    <description>Artikel kehamilan, persalinan, nifas, dan bayi yang ditinjau bidan.</description>
+    <description>Artikel kehamilan, persalinan, nifas, dan bayi.</description>
     <language>id-ID</language>
 ${items}
   </channel>

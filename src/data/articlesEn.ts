@@ -255,7 +255,7 @@ export const articlesEn: Record<string, ArticleEn> = {
         p: [
           "Stick a schedule on the fridge and tick nightly. Ready orange juice 3 times weekly.",
           "Missed 1 day, take it the next day. Never double tablets.",
-          "Review each visit: bring leftover tablets so the midwife sees compliance.",
+          "Check each visit: bring leftover tablets so the midwife can see adherence.",
         ],
       },
       {
