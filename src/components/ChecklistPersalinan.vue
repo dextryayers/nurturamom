@@ -15,8 +15,20 @@ function id(g: number, i: number) {
 }
 
 const total = computed(() => checklistPersalinan.reduce((a, g) => a + g.items.length, 0));
-const done = computed(() => Object.values(checked.value).filter(Boolean).length);
-const persen = computed(() => (total.value === 0 ? 0 : Math.round((done.value / total.value) * 100)));
+// Kunci yang sah saja, supaya data lama/sampah tidak membuat progres > 100%.
+const validKeys = computed(() => {
+  const s = new Set<string>();
+  checklistPersalinan.forEach((g, gi) => g.items.forEach((_, ii) => s.add(id(gi, ii))));
+  return s;
+});
+const done = computed(() => {
+  let n = 0;
+  validKeys.value.forEach((k) => {
+    if (checked.value[k]) n++;
+  });
+  return n;
+});
+const persen = computed(() => (total.value === 0 ? 0 : Math.min(100, Math.round((done.value / total.value) * 100))));
 
 function grupDone(gi: number): number {
   return checklistPersalinan[gi]?.items.filter((_, ii) => checked.value[id(gi, ii)]).length ?? 0;
@@ -45,12 +57,25 @@ function reset() {
   checked.value = {};
 }
 
+function sanitizeChecked(v: unknown): Record<string, boolean> {
+  const out: Record<string, boolean> = {};
+  if (v && typeof v === "object" && !Array.isArray(v)) {
+    Object.entries(v as Record<string, unknown>).forEach(([k, val]) => {
+      if (val === true) out[k] = true;
+    });
+  }
+  return out;
+}
+
 onMounted(() => {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) checked.value = JSON.parse(raw);
+    if (raw) checked.value = sanitizeChecked(JSON.parse(raw));
     const ro = localStorage.getItem(KEY_OPEN);
-    if (ro) buka.value = { 0: true, 1: true, 2: true, 3: true, ...JSON.parse(ro) };
+    if (ro) {
+      const parsed = JSON.parse(ro);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) buka.value = { 0: true, 1: true, 2: true, 3: true, ...parsed };
+    }
   } catch {
     checked.value = {};
   }

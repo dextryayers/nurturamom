@@ -2,6 +2,9 @@ export function parseISODate(s: string): Date | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
   const d = new Date(s + "T00:00:00");
   if (Number.isNaN(d.getTime())) return null;
+  // Tolak tanggal kalender yang tidak ada (mis. 2023-02-30 yang diam-diam
+  // digeser JS ke 2023-03-02). Validasi bolak-balik presisi tinggi.
+  if (toISODate(d) !== s) return null;
   return d;
 }
 
@@ -19,8 +22,11 @@ export function addDays(d: Date, n: number): Date {
 }
 
 export function diffDays(a: Date, b: Date): number {
-  const ms = b.getTime() - a.getTime();
-  return Math.floor(ms / 86400000);
+  // Bandingkan kalender lokal di tengah malam UTC: bebas zona waktu, DST,
+  // dan jam berjalan. Hasil selalu bilangan bulat hari.
+  const ua = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+  const ub = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+  return Math.round((ub - ua) / 86400000);
 }
 
 export function clampSiklus(n: number): number {
@@ -29,13 +35,21 @@ export function clampSiklus(n: number): number {
 }
 
 export function hitungHPL(hpht: Date, siklus = 28): Date {
+  // Rumus Naegele, urutan presisi tinggi: HPHT + 1 tahun - 3 bulan + 7 hari,
+  // koreksi siklus (siklus - 28) hari. PENTING: +1 tahun -3 bulan TIDAK sama
+  // dengan +9 bulan pada hari akhir bulan / tanggal 29 Februari.
+  // Pakai addMonths (aman akhir bulan + kabisat) + addDays; jangan
+  // setMonth/setFullYear langsung.
   const s = clampSiklus(siklus);
-  const c = new Date(hpht);
-  c.setDate(c.getDate() + 7);
-  c.setMonth(c.getMonth() - 3);
-  c.setFullYear(c.getFullYear() + 1);
   const koreksi = s - 28;
-  if (koreksi !== 0) c.setDate(c.getDate() + koreksi);
+  const plus1y = addMonths(startOfDay(hpht), 12); // +1 tahun
+  const minus3m = addMonths(plus1y, -3); // -3 bulan
+  return addDays(minus3m, 7 + koreksi); // +7 hari + koreksi siklus
+}
+
+function startOfDay(d: Date): Date {
+  const c = new Date(d);
+  c.setHours(0, 0, 0, 0);
   return c;
 }
 

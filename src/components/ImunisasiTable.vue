@@ -15,6 +15,7 @@ const usiaAnak = computed(() => (tglLahir.value ? umurBulan(tglLahir.value) : nu
 
 interface Baris {
   usia: string;
+  usiaEn: string;
   target: Date | null;
   status: "ok" | "now" | "late" | "";
   vaksin: string[];
@@ -26,12 +27,12 @@ const baris = computed<Baris[]>(() => {
   now.setHours(0, 0, 0, 0);
   return imunisasi.map((r) => {
     if (!tglLahir.value) {
-      return { usia: r.usia, target: null, status: "" as const, vaksin: r.vaksin, catatan: lang.value === "en" ? r.catatanEn : r.catatan };
+      return { usia: r.usia, usiaEn: r.usiaEn, target: null, status: "" as const, vaksin: r.vaksin, catatan: lang.value === "en" ? r.catatanEn : r.catatan };
     }
     const target = addMonths(tglLahir.value, r.bulan);
     const selisih = diffDays(target, now);
     const status = selisih > 30 ? "ok" : selisih >= -30 ? "now" : "late";
-    return { usia: r.usia, target, status: status as Baris["status"], vaksin: r.vaksin, catatan: lang.value === "en" ? r.catatanEn : r.catatan };
+    return { usia: r.usia, usiaEn: r.usiaEn, target, status: status as Baris["status"], vaksin: r.vaksin, catatan: lang.value === "en" ? r.catatanEn : r.catatan };
   });
 });
 
