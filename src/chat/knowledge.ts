@@ -1,6 +1,6 @@
 import { topics } from "../data/topics";
 import { fullArticles } from "../data/articlesFull";
-import { panduan } from "../data/panduan";
+import { learnLessons } from "../data/learn";
 import { tools } from "../data/content";
 
 export interface Doc {
@@ -281,13 +281,13 @@ function buildIndex(): Doc[] {
       tags: t.title + " topik",
     });
   }
-  for (const p of panduan) {
+  for (const l of learnLessons) {
     docs.push({
-      id: "pan-" + p.slug,
-      title: p.title + " " + p.range,
-      text: p.desc + " " + p.points.join(" "),
-      href: "/panduan/" + p.slug,
-      tags: "tahap panduan " + p.title,
+      id: "bel-" + l.slug,
+      title: l.title,
+      text: l.desc + " " + l.takeaways.join(" "),
+      href: "/learn/" + l.slug,
+      tags: "belajar kelas tema " + l.theme,
     });
   }
   for (const t of tools) {

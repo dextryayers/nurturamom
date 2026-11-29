@@ -1,5 +1,5 @@
 import { fullArticles } from "../data/articlesFull";
-import { panduan } from "../data/panduan";
+import { learnLessons } from "../data/learn";
 
 const SITE = "https://nurturamom.com";
 const TODAY = "2026-11-23";
@@ -18,6 +18,7 @@ function esc(s: string): string {
 export function GET(): Response {
   const statis: Entry[] = [
     { loc: "/", lastmod: TODAY, changefreq: "weekly", priority: "1.0" },
+    { loc: "/learn", lastmod: TODAY, changefreq: "weekly", priority: "0.8" },
     { loc: "/kalender-kehamilan", lastmod: TODAY, changefreq: "weekly", priority: "1.0" },
     { loc: "/kehamilan", lastmod: TODAY, changefreq: "monthly", priority: "0.7" },
     { loc: "/persalinan", lastmod: TODAY, changefreq: "monthly", priority: "0.7" },
@@ -43,14 +44,14 @@ export function GET(): Response {
     priority: "0.8",
   }));
 
-  const tahap: Entry[] = panduan.map((p) => ({
-    loc: "/panduan/" + p.slug,
+  const belajar: Entry[] = learnLessons.map((l) => ({
+    loc: "/learn/" + l.slug,
     lastmod: TODAY,
     changefreq: "monthly",
-    priority: "0.7",
+    priority: "0.8",
   }));
 
-  const semua = [...statis, ...artikel, ...tahap];
+  const semua = [...statis, ...artikel, ...belajar];
   const urls = semua
     .map(
       (e) => `  <url>

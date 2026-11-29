@@ -1,0 +1,200 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { learnThemes, getLearnLessons } from "../../data/learn";
+import { Icon } from "astro-icon/components";
+
+const allLessons = getLearnLessons();
+const totalMinutes = allLessons.reduce((sum, l) => sum + l.minutes, 0);
+---
+
+<BaseLayout
+  title="Belajar: Kelas NurturaMom"
+  description="Modul belajar LMS NurturaMom untuk ibu hamil, nifas, dan bayi. Semua tema kesehatan ibu dan anak dalam satu kurikulum."
+  path="/learn"
+  image="/img/img.webp"
+>
+  <section class="container-nm pt-8" data-reveal>
+    <nav class="flex flex-wrap items-center gap-1.5 text-xs text-muted" aria-label="Breadcrumb">
+      <a href="/" class="hover:text-raspberry" data-i18n="kal.bc">Beranda</a>
+      <span aria-hidden="true">/</span>
+      <span class="font-semibold text-ink" data-i18n="nav.learn">Belajar</span>
+    </nav>
+    <span class="mt-4 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs font-bold text-berry">
+      <Icon name="lucide:graduation-cap" class="h-3.5 w-3.5" />
+      <span data-i18n="learn.kicker">Kursus</span>
+    </span>
+    <h1 class="mt-3 max-w-[720px] text-[clamp(1.8rem,4vw,2.6rem)] font-extrabold tracking-tight text-heading" data-i18n="learn.title">Belajar</h1>
+    <p class="mt-2 max-w-[640px] text-[15px] leading-relaxed text-ink/75" data-i18n="learn.sub">Semua modul belajar dalam satu kurikulum. Pilih tema, kerjakan modul, dan lihat progres Anda di HP.</p>
+    <div class="mt-6 grid max-w-[720px] gap-3 sm:grid-cols-3">
+      <div class="card-soft px-5 py-4">
+        <p class="text-2xl font-extrabold tracking-tight text-heading">{learnThemes.length}</p>
+        <p class="mt-0.5 text-[11px] font-bold uppercase tracking-wide text-muted">Tema belajar</p>
+      </div>
+      <div class="card-soft px-5 py-4">
+        <p class="text-2xl font-extrabold tracking-tight text-heading">{allLessons.length}</p>
+        <p class="mt-0.5 text-[11px] font-bold uppercase tracking-wide text-muted" data-i18n="learn.modul">Modul</p>
+      </div>
+      <div class="card-soft px-5 py-4">
+        <p class="text-2xl font-extrabold tracking-tight text-heading">{totalMinutes}</p>
+        <p class="mt-0.5 text-[11px] font-bold uppercase tracking-wide text-muted">Menit belajar</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-nm mt-8" data-reveal>
+    <div class="card-soft p-6 sm:p-7">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p class="text-sm font-bold text-heading" data-i18n="learn.progress">Progres belajar</p>
+          <p class="mt-1 text-[13px] text-muted">
+            <span id="nm-learn-done-count">0</span>
+            <span data-i18n="learn.of">dari</span>
+            <span id="nm-learn-total-count">{allLessons.length}</span>
+            <span data-i18n="learn.modul">modul</span>
+          </p>
+        </div>
+        <div class="min-w-[200px] flex-1 sm:max-w-[280px]">
+          <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wide text-muted">
+            <span data-i18n="learn.progress">Progres belajar</span>
+            <span id="nm-learn-pct">0%</span>
+          </div>
+          <div class="mt-2 h-2.5 overflow-hidden rounded-full bg-cream">
+            <div id="nm-learn-bar" class="h-full rounded-full bg-sagesolid transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-nm mt-10 pb-16" aria-labelledby="daftar-tema" data-reveal>
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <p class="text-xs font-extrabold tracking-[0.2em] text-raspberry/50">02</p>
+        <h2 class="h2-nm mt-1" data-i18n="learn.title">Belajar</h2>
+        <p class="sub-nm" data-i18n="learn.backToAll">Lihat semua tema belajar</p>
+      </div>
+      <a href="/kalender-kehamilan" class="link-more whitespace-nowrap">
+        <span data-i18n="topics.more">Mulai dari kalender</span>
+        <Icon name="lucide:arrow-right" class="h-3.5 w-3.5 text-raspberry" />
+      </a>
+    </div>
+
+    <div class="mt-6 grid gap-4">
+      {learnThemes.map((t) => (
+        <div class="card-soft group p-5 transition duration-300 hover:-translate-y-0.5 hover:border-raspberry/40 sm:p-6" data-learn-theme={t.slug}>
+          <div class="flex flex-wrap items-start gap-4">
+            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-blush/50 text-berry">
+              <Icon name={t.icon} class="h-6 w-6" />
+            </span>
+            <div class="min-w-0 flex-1">
+              <h3 class="text-[17px] font-extrabold tracking-tight text-heading">{t.title}</h3>
+              <p class="mt-1 text-[13px] leading-relaxed text-muted" data-en={t.descEn}>{t.desc}</p>
+              <p class="mt-1.5 text-[11px] font-bold uppercase tracking-wide text-berry">
+                {t.lessons.length}
+                <span data-i18n="learn.modul">modul</span>
+              </p>
+            </div>
+          </div>
+          <div class="mt-4">
+            <div class="h-2 overflow-hidden rounded-full bg-cream">
+              <div class="learn-theme-bar h-full rounded-full bg-sagesolid transition-all duration-500" data-learn-bar={t.slug} style="width: 0%"></div>
+            </div>
+          </div>
+          <ul class="mt-4 space-y-2">
+            {t.lessons.map((l) => (
+              <li>
+                <a
+                  href={"/learn/" + l.slug}
+                  class="flex items-center gap-3 rounded-xl border border-line p-3.5 transition hover:border-raspberry/40 hover:bg-cream"
+                  data-learn-lesson={l.slug}
+                >
+                  <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-cream text-berry">
+                    <span class="lesson-ic-id">
+                      <Icon name="lucide:play" class="h-4 w-4" />
+                    </span>
+                    <span class="lesson-ic-done hidden text-white">
+                      <Icon name="lucide:check" class="h-4 w-4" />
+                    </span>
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-[13.5px] font-bold leading-snug text-heading">{l.title}</span>
+                    <span class="mt-0.5 block text-[11.5px] text-muted">
+                      {l.minutes} min · <span data-en={l.levelEn}>{l.level}</span>
+                    </span>
+                  </span>
+                  <span class="learn-lesson-state shrink-0 rounded-full bg-cream px-3 py-1.5 text-[11px] font-bold text-berry" data-learn-row-state data-i18n="learn.start">
+                    Mulai modul
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<script define:vars={{ themes: learnThemes, lessons: allLessons }}>
+  const KEY = "nm-learn-progress";
+  const bar = document.getElementById("nm-learn-bar");
+  const doneEl = document.getElementById("nm-learn-done-count");
+  const totalEl = document.getElementById("nm-learn-total-count");
+  const pctEl = document.getElementById("nm-learn-pct");
+
+  function readDone(): string[] {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return [];
+      const v = JSON.parse(raw);
+      return Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function writeDone(arr: string[]) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(arr));
+    } catch {
+      /* abaikan */
+    }
+  }
+
+  function apply() {
+    const doneList = readDone();
+    const doneSet = new Set(doneList);
+    const total = lessons.length;
+    const doneCount = lessons.filter((l) => doneSet.has(l.slug)).length;
+    const pct = total === 0 ? 0 : Math.round((doneCount / total) * 100);
+    if (bar) bar.style.width = pct + "%";
+    if (doneEl) doneEl.textContent = String(doneCount);
+    if (totalEl) totalEl.textContent = String(total);
+    if (pctEl) pctEl.textContent = pct + "%";
+    document.querySelectorAll("[data-learn-theme]").forEach((themeEl) => {
+      const themeSlug = themeEl.getAttribute("data-learn-theme");
+      const theme = themes.find((t) => t.slug === themeSlug);
+      if (!theme) return;
+      const themeDone = theme.lessons.filter((l) => doneSet.has(l.slug)).length;
+      const themePct = theme.lessons.length === 0 ? 0 : Math.round((themeDone / theme.lessons.length) * 100);
+      const themeBar = themeEl.querySelector<HTMLElement>("[data-learn-bar]");
+      if (themeBar) themeBar.style.width = themePct + "%";
+      theme.lessons.forEach((l) => {
+        const row = themeEl.querySelector<HTMLElement>(`[data-learn-lesson="${l.slug}"]`);
+        if (!row) return;
+        const isDone = doneSet.has(l.slug);
+        row.classList.toggle("bg-cream", isDone);
+        row.classList.toggle("border-raspberry/40", isDone);
+        row.querySelectorAll(".lesson-ic-id").forEach((ic) => ic.classList.toggle("hidden", isDone));
+        row.querySelectorAll(".lesson-ic-done").forEach((ic) => ic.classList.toggle("hidden", !isDone));
+        const state = row.querySelector<HTMLElement>("[data-learn-row-state]");
+        if (state) {
+          state.classList.toggle("bg-cream", !isDone);
+          state.classList.toggle("text-berry", isDone);
+        }
+      });
+    });
+  }
+
+  apply();
+</script>

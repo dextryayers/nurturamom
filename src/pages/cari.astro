@@ -3,7 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import { Icon } from "astro-icon/components";
 import { topics } from "../data/topics";
 import { fullArticles } from "../data/articlesFull";
-import { panduan } from "../data/panduan";
+import { learnLessons } from "../data/learn";
 import { tools } from "../data/content";
 
 const q = Astro.url.searchParams.get("q") ?? "";
@@ -11,7 +11,7 @@ const q = Astro.url.searchParams.get("q") ?? "";
 const index = [
   ...topics.map((t) => ({ title: t.title, titleEn: t.titleEn, desc: t.desc, descEn: t.descEn, href: "/" + t.slug, tag: "Topik" })),
   ...fullArticles.map((a) => ({ title: a.title, titleEn: a.titleEn, desc: a.excerpt, descEn: a.excerptEn, href: "/artikel/" + a.slug, tag: a.category })),
-  ...panduan.map((p) => ({ title: p.title + " " + p.range, titleEn: "", desc: p.desc, descEn: "", href: "/panduan/" + p.slug, tag: "Panduan" })),
+  ...learnLessons.map((l) => ({ title: l.title, titleEn: l.titleEn, desc: l.desc, descEn: l.descEn, href: "/learn/" + l.slug, tag: "Belajar" })),
   ...tools.map((t) => ({ title: t.title, titleEn: t.titleEn, desc: t.desc, descEn: t.descEn, href: t.slug === "kalender-kehamilan" ? "/kalender-kehamilan" : "/tools/" + t.slug, tag: "Tools" })),
   { title: "Tentang Bidan", titleEn: "About the Midwife", desc: "Profil, layanan, dan jadwal praktik.", descEn: "Profile, services, and practice hours.", href: "/tentang-bidan", tag: "Profil" },
 ];

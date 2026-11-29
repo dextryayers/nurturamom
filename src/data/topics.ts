@@ -43,7 +43,7 @@ export const topics: Topic[] = [
       { t: "Tips menghadapi kontraksi", en: "Coping with contractions", href: "/artikel/menghadapi-kontraksi" },
       { t: "Tanda sudah dekat", en: "Signs birth is near", href: "/artikel/tanda-persalinan-sudah-dekat" },
       { t: "Checklist tas", en: "Packing checklist", href: "/tools/checklist-persalinan" },
-      { t: "Tahap persiapan", en: "Preparation stage", href: "/panduan/persiapan-persalinan" },
+      { t: "Tahap persiapan", en: "Preparation stage", href: "/learn/persiapan-tas" },
     ],
   },
   {
@@ -58,7 +58,7 @@ export const topics: Topic[] = [
       { t: "Luka jahitan", en: "Stitch wound care", href: "/artikel/perawatan-luka-jahitan-nifas" },
       { t: "Baby blues vs depresi", en: "Baby blues vs depression", href: "/artikel/baby-blues-vs-depresi-nifas" },
       { t: "Tanda bahaya nifas", en: "Postpartum danger signs", href: "/nifas" },
-      { t: "Masa nifas 0-42 hari", en: "Postpartum 0-42 days", href: "/panduan/nifas" },
+      { t: "Masa nifas 0-42 hari", en: "Postpartum 0-42 days", href: "/learn/nifas-42-hari" },
     ],
   },
   {
@@ -73,7 +73,7 @@ export const topics: Topic[] = [
       { t: "Merawat tali pusat", en: "Cord care", href: "/artikel/merawat-tali-pusat" },
       { t: "Agar ASI lancar", en: "Boosting milk supply", href: "/artikel/asi-lancar-minggu-pertama" },
       { t: "Bayi kuning", en: "Jaundiced baby", href: "/artikel/bayi-kuning-baru-lahir" },
-      { t: "Bayi baru lahir 0-28 hari", en: "Newborn 0-28 days", href: "/panduan/bayi-baru-lahir" },
+      { t: "Bayi baru lahir 0-28 hari", en: "Newborn 0-28 days", href: "/learn/tali-pusat" },
     ],
   },
   {
