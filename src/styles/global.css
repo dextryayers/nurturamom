@@ -1,4 +1,4 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -716,4 +716,99 @@ details.faq-nm p {
     transform: none !important;
     will-change: auto;
   }
+}
+
+/* ============ Root page: atmospheric, elegant accents ============ */
+.nm-page {
+  position: relative;
+  isolation: isolate;
+}
+
+.nm-atmos {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.nm-atmos::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  background-image:
+    linear-gradient(var(--nm-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--nm-line) 1px, transparent 1px);
+  background-size: 72px 72px;
+  background-position: center top;
+  opacity: 0.5;
+  mask-image: radial-gradient(120% 80% at 50% 0%, #000 0%, transparent 72%);
+  -webkit-mask-image: radial-gradient(120% 80% at 50% 0%, #000 0%, transparent 72%);
+}
+.nm-orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(70px);
+  opacity: 0.5;
+  will-change: transform;
+}
+.nm-orb-a {
+  top: -8rem;
+  right: -6rem;
+  width: 28rem;
+  height: 28rem;
+  background: var(--nm-blush);
+}
+.nm-orb-b {
+  top: 32%;
+  left: -10rem;
+  width: 24rem;
+  height: 24rem;
+  background: var(--nm-sage-pale);
+}
+.nm-orb-c {
+  top: 78%;
+  right: -8rem;
+  width: 26rem;
+  height: 26rem;
+  background: var(--nm-cream);
+  opacity: 0.6;
+}
+
+.nm-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--nm-line);
+  background: var(--nm-surface);
+  padding: 0.35rem 0.8rem;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--nm-berry);
+  box-shadow: var(--nm-shadow);
+}
+
+.nm-section-num {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: color-mix(in oklab, var(--nm-raspberry) 55%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+.nm-hairline {
+  height: 1px;
+  border: 0;
+  background: linear-gradient(90deg, transparent, var(--nm-line-strong), transparent);
+}
+
+.nm-card-accent {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--nm-raspberry) 45%, transparent), transparent);
+  opacity: 0.7;
 }

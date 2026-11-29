@@ -14,10 +14,19 @@ import { defaultTitle, defaultDescription } from "../lib/seo";
   path="/"
   image="/img/img.webp"
 >
-  <Hero />
-  <TopicGrid />
-  <ArticleCards />
-  <ToolsGrid />
-  <HomeFaq />
-  <CtaBanner />
+  <div class="nm-page">
+    <!-- Atmospheric parallax background (decorative) -->
+    <div class="nm-atmos" aria-hidden="true">
+      <span class="nm-orb nm-orb-a" data-parallax="-18"></span>
+      <span class="nm-orb nm-orb-b" data-parallax="20"></span>
+      <span class="nm-orb nm-orb-c" data-parallax="-12"></span>
+    </div>
+
+    <Hero />
+    <TopicGrid />
+    <ArticleCards />
+    <ToolsGrid />
+    <HomeFaq />
+    <CtaBanner />
+  </div>
 </BaseLayout>
