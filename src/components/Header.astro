@@ -14,11 +14,12 @@ const nav = [
 
 const current = Astro.url.pathname;
 ---
+
 <header
   id="nm-header"
-  class="sticky top-0 z-50 border-b border-line/70 bg-paper/90 backdrop-blur-md transition-all duration-500"
+  class="sticky top-0 z-50 border-b border-line/70 bg-paper/90 backdrop-blur-md transition-colors duration-300"
 >
-  <div class="nm-bar container-nm flex h-[72px] items-center justify-between gap-4">
+  <div class="nm-bar container-nm flex h-[72px] items-center justify-between gap-3">
     <a href="/" class="group flex shrink-0 items-center gap-2.5" aria-label="NurturaMom beranda">
       <span class="grid h-11 w-11 place-items-center overflow-hidden rounded-2xl bg-surface shadow-[0_4px_16px_rgba(88,41,58,0.08)] ring-1 ring-line transition group-hover:shadow-[0_8px_24px_rgba(88,41,58,0.12)]">
         <img src="/logo.jpg" alt="Logo NurturaMom, ibu menggendong bayi" class="h-11 w-11 object-cover" loading="eager" fetchpriority="high" />
@@ -31,7 +32,7 @@ const current = Astro.url.pathname;
       </span>
     </a>
 
-    <nav class="no-scrollbar hidden min-w-0 flex-1 items-center justify-center gap-0.5 overflow-x-auto lg:flex" aria-label="Navigasi utama">
+    <nav class="nm-nav no-scrollbar hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto xl:flex" aria-label="Navigasi utama">
       {
         nav.map((n) => {
           const active = current === n.href || (n.href !== "/" && current.startsWith(n.href));
@@ -72,8 +73,8 @@ const current = Astro.url.pathname;
         </svg>
       </button>
       <div class="hidden shrink-0 items-center rounded-full border border-line bg-surface p-1 sm:flex" role="group" aria-label="Language">
-        <button type="button" data-lang-btn="id" aria-pressed="true" class="rounded-full px-3 py-1 text-xs font-bold text-ink">ID</button>
-        <button type="button" data-lang-btn="en" aria-pressed="false" class="rounded-full px-3 py-1 text-xs font-bold text-ink">EN</button>
+        <button type="button" data-lang-btn="id" aria-pressed="true" class="rounded-full px-3 py-1 text-xs font-bold text-ink transition-colors">ID</button>
+        <button type="button" data-lang-btn="en" aria-pressed="false" class="rounded-full px-3 py-1 text-xs font-bold text-ink transition-colors">EN</button>
       </div>
       <a
         href="/kalender-kehamilan"
@@ -84,18 +85,18 @@ const current = Astro.url.pathname;
       </a>
       <button
         id="nm-menu-btn"
-        class="grid h-10 w-10 place-items-center rounded-full border border-line bg-surface transition hover:border-raspberry lg:hidden"
+        class="grid h-10 w-10 place-items-center rounded-full border border-line bg-surface text-heading transition hover:border-raspberry xl:hidden"
         aria-label="Buka menu"
         aria-expanded="false"
         aria-controls="nm-menu"
       >
-        <Icon name="lucide:menu" class="h-5 w-5 text-heading" />
+        <Icon name="lucide:menu" class="nm-menu-ic h-5 w-5" aria-hidden="true" />
       </button>
     </div>
   </div>
 
-  <div id="nm-menu" class="hidden border-t border-line bg-paper/95 backdrop-blur-md lg:hidden">
-    <nav class="container-nm grid gap-1 py-4" aria-label="Navigasi mobile">
+  <div id="nm-menu" class="nm-menu">
+    <nav class="container-nm grid gap-1 pb-4 pt-2" aria-label="Navigasi mobile">
       {
         nav.map((n) => {
           const active = current === n.href || (n.href !== "/" && current.startsWith(n.href));
@@ -116,8 +117,8 @@ const current = Astro.url.pathname;
       }
       <div class="mt-2 flex items-center justify-center gap-2">
         <div class="inline-flex items-center rounded-full border border-line bg-surface p-1" role="group" aria-label="Language">
-          <button type="button" data-lang-btn="id" aria-pressed="true" class="rounded-full px-4 py-1.5 text-xs font-bold text-ink">ID</button>
-          <button type="button" data-lang-btn="en" aria-pressed="false" class="rounded-full px-4 py-1.5 text-xs font-bold text-ink">EN</button>
+          <button type="button" data-lang-btn="id" aria-pressed="true" class="rounded-full px-4 py-1.5 text-xs font-bold text-ink transition-colors">ID</button>
+          <button type="button" data-lang-btn="en" aria-pressed="false" class="rounded-full px-4 py-1.5 text-xs font-bold text-ink transition-colors">EN</button>
         </div>
         <button
           type="button"
@@ -125,7 +126,7 @@ const current = Astro.url.pathname;
           aria-pressed="false"
           aria-label="Aktifkan mode gelap"
           title="Mode gelap"
-          class="grid h-9 w-9 place-items-center rounded-full border border-line bg-surface text-heading"
+          class="grid h-9 w-9 place-items-center rounded-full border border-line bg-surface text-heading transition hover:border-raspberry"
         >
           <svg class="nm-theme-icon-light h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
@@ -138,7 +139,7 @@ const current = Astro.url.pathname;
       </div>
       <a
         href="/kalender-kehamilan"
-        class="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-sagesolid px-5 py-3 text-sm font-semibold text-white"
+        class="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-sagesolid px-5 py-3 text-sm font-semibold text-white shadow-[0_6px_20px_rgba(124,157,139,0.35)]"
       >
         <Icon name="lucide:calendar-days" class="h-4 w-4" />
         <span data-i18n="hdr.cta">Hitung HPL</span>
@@ -149,17 +150,46 @@ const current = Astro.url.pathname;
   <script>
     const btn = document.getElementById("nm-menu-btn");
     const menu = document.getElementById("nm-menu");
+
+    const setOpen = (open: boolean) => {
+      if (!btn || !menu) return;
+      menu.classList.toggle("is-open", open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.setAttribute("aria-label", open ? "Tutup menu" : "Buka menu");
+    };
+
     btn?.addEventListener("click", () => {
-      const isHidden = menu?.classList.toggle("hidden");
-      btn.setAttribute("aria-expanded", isHidden ? "false" : "true");
-      const icon = btn.querySelector("svg");
-      if (icon) icon.style.transform = isHidden ? "" : "rotate(90deg)";
+      const open = !menu?.classList.contains("is-open");
+      setOpen(open);
     });
+
     menu?.querySelectorAll("a").forEach((a) => {
-      a.addEventListener("click", () => {
-        menu.classList.add("hidden");
-        btn?.setAttribute("aria-expanded", "false");
-      });
+      a.addEventListener("click", () => setOpen(false));
     });
+
+    // Tutup dengan Escape.
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && menu?.classList.contains("is-open")) {
+        setOpen(false);
+        btn?.focus();
+      }
+    });
+
+    // Tutup saat klik di luar menu.
+    document.addEventListener("click", (e) => {
+      if (!menu?.classList.contains("is-open")) return;
+      const t = e.target as Node;
+      if (menu.contains(t) || btn?.contains(t)) return;
+      setOpen(false);
+    });
+
+    // Tutup saat pindah ke layout desktop.
+    window.addEventListener(
+      "resize",
+      () => {
+        if (window.innerWidth >= 1280) setOpen(false);
+      },
+      { passive: true }
+    );
   </script>
 </header>
