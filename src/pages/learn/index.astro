@@ -5,6 +5,9 @@ import { Icon } from "astro-icon/components";
 
 const allLessons = getLearnLessons();
 const totalMinutes = allLessons.reduce((sum, l) => sum + l.minutes, 0);
+const firstLesson = allLessons[0];
+const totalThemes = learnThemes.length;
+const totalLessons = allLessons.length;
 ---
 
 <BaseLayout
@@ -13,123 +16,186 @@ const totalMinutes = allLessons.reduce((sum, l) => sum + l.minutes, 0);
   path="/learn"
   image="/img/img.webp"
 >
-  <section class="container-nm pt-8" data-reveal>
-    <nav class="flex flex-wrap items-center gap-1.5 text-xs text-muted" aria-label="Breadcrumb">
+  <!-- ================= HERO ================= -->
+  <section class="nm-learn-hero container-nm pt-8 pb-2" data-reveal>
+    <nav class="nm-learn-crumb" aria-label="Breadcrumb">
       <a href="/" class="hover:text-raspberry" data-i18n="kal.bc">Beranda</a>
-      <span aria-hidden="true">/</span>
+      <Icon name="lucide:chevron-right" class="nm-learn-crumb-sep" aria-hidden="true" />
       <span class="font-semibold text-ink" data-i18n="nav.learn">Belajar</span>
     </nav>
-    <span class="mt-4 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs font-bold text-berry">
-      <Icon name="lucide:graduation-cap" class="h-3.5 w-3.5" />
-      <span data-i18n="learn.kicker">Kursus</span>
-    </span>
-    <h1 class="mt-3 max-w-[720px] text-[clamp(1.8rem,4vw,2.6rem)] font-extrabold tracking-tight text-heading" data-i18n="learn.title">Belajar</h1>
-    <p class="mt-2 max-w-[640px] text-[15px] leading-relaxed text-ink/75" data-i18n="learn.sub">Semua modul belajar dalam satu kurikulum. Pilih tema, kerjakan modul, dan lihat progres Anda di HP.</p>
-    <div class="mt-6 grid max-w-[720px] gap-3 sm:grid-cols-3">
-      <div class="card-soft px-5 py-4">
-        <p class="text-2xl font-extrabold tracking-tight text-heading">{learnThemes.length}</p>
-        <p class="mt-0.5 text-[11px] font-bold uppercase tracking-wide text-muted">Tema belajar</p>
+
+    <div class="nm-learn-hero-grid">
+      <div class="nm-learn-hero-main">
+        <span class="nm-learn-kicker">
+          <Icon name="lucide:graduation-cap" class="h-3.5 w-3.5" aria-hidden="true" />
+          <span data-i18n="learn.kicker">Kursus</span>
+        </span>
+
+        <h1 class="nm-learn-title" data-i18n="learn.title">Belajar</h1>
+
+        <p class="nm-learn-sub" data-i18n="learn.sub">
+          Semua modul belajar dalam satu kurikulum. Pilih tema, kerjakan modul, dan lihat progres Anda di HP.
+        </p>
+
+        <div class="nm-learn-cta">
+          {firstLesson && (
+            <a href={"/learn/" + firstLesson.slug} class="btn-sage">
+              <Icon name="lucide:play" class="h-4 w-4" aria-hidden="true" />
+              <span data-en="Start first lesson">Mulai modul pertama</span>
+            </a>
+          )}
+          <a href="/kalender-kehamilan" class="btn-outline">
+            <Icon name="lucide:calendar-heart" class="h-4 w-4" aria-hidden="true" />
+            <span data-i18n="topics.more">Mulai dari kalender</span>
+          </a>
+        </div>
       </div>
-      <div class="card-soft px-5 py-4">
-        <p class="text-2xl font-extrabold tracking-tight text-heading">{allLessons.length}</p>
-        <p class="mt-0.5 text-[11px] font-bold uppercase tracking-wide text-muted" data-i18n="learn.modul">Modul</p>
-      </div>
-      <div class="card-soft px-5 py-4">
-        <p class="text-2xl font-extrabold tracking-tight text-heading">{totalMinutes}</p>
-        <p class="mt-0.5 text-[11px] font-bold uppercase tracking-wide text-muted">Menit belajar</p>
-      </div>
+
+      <!-- Statistik ringkas -->
+      <ul class="nm-learn-stats" aria-label="Ringkasan kurikulum">
+        <li class="nm-learn-stat">
+          <span class="nm-learn-stat-ic" aria-hidden="true"><Icon name="lucide:layers" class="h-5 w-5" /></span>
+          <span class="nm-learn-stat-num">{totalThemes}</span>
+          <span class="nm-learn-stat-label" data-en="Themes">Tema belajar</span>
+        </li>
+        <li class="nm-learn-stat">
+          <span class="nm-learn-stat-ic" aria-hidden="true"><Icon name="lucide:book-open" class="h-5 w-5" /></span>
+          <span class="nm-learn-stat-num">{totalLessons}</span>
+          <span class="nm-learn-stat-label" data-i18n="learn.modul">modul</span>
+        </li>
+        <li class="nm-learn-stat">
+          <span class="nm-learn-stat-ic" aria-hidden="true"><Icon name="lucide:clock" class="h-5 w-5" /></span>
+          <span class="nm-learn-stat-num">{totalMinutes}</span>
+          <span class="nm-learn-stat-label" data-en="Minutes">Menit belajar</span>
+        </li>
+      </ul>
     </div>
   </section>
 
-  <section class="container-nm mt-8" data-reveal>
-    <div class="card-soft p-6 sm:p-7">
-      <div class="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p class="text-sm font-bold text-heading" data-i18n="learn.progress">Progres belajar</p>
-          <p class="mt-1 text-[13px] text-muted">
-            <span id="nm-learn-done-count">0</span>
+  <!-- ================= PROGRES ================= -->
+  <section class="container-nm mt-8" data-reveal aria-labelledby="nm-learn-progress-h">
+    <div class="nm-learn-progress card-soft">
+      <div class="nm-learn-progress-main">
+        <span class="nm-learn-progress-ic" aria-hidden="true">
+          <Icon name="lucide:trophy" class="h-5 w-5" />
+        </span>
+        <div class="min-w-0">
+          <p class="nm-learn-progress-title" id="nm-learn-progress-h" data-i18n="learn.progress">Progres belajar</p>
+          <p class="nm-learn-progress-sub">
+            <strong id="nm-learn-done-count">0</strong>
             <span data-i18n="learn.of">dari</span>
-            <span id="nm-learn-total-count">{allLessons.length}</span>
+            <strong id="nm-learn-total-count">{totalLessons}</strong>
             <span data-i18n="learn.modul">modul</span>
+            <span class="nm-learn-progress-sep" aria-hidden="true">·</span>
+            <span data-en="saved on this device">tersimpan di perangkat ini</span>
           </p>
         </div>
-        <div class="min-w-[200px] flex-1 sm:max-w-[280px]">
-          <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wide text-muted">
-            <span data-i18n="learn.progress">Progres belajar</span>
-            <span id="nm-learn-pct">0%</span>
-          </div>
-          <div class="mt-2 h-2.5 overflow-hidden rounded-full bg-cream">
-            <div id="nm-learn-bar" class="h-full rounded-full bg-sagesolid transition-all duration-500" style="width: 0%"></div>
-          </div>
+      </div>
+
+      <div class="nm-learn-progress-side">
+        <div class="nm-learn-progress-meta">
+          <span class="nm-learn-progress-label" data-i18n="learn.progress">Progres belajar</span>
+          <span class="nm-learn-progress-pct" id="nm-learn-pct">0%</span>
+        </div>
+        <div
+          class="nm-learn-track"
+          role="progressbar"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+          aria-label="Progres belajar"
+          id="nm-learn-track"
+        >
+          <div class="nm-learn-fill" id="nm-learn-bar" style="width: 0%"></div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="container-nm mt-10 pb-16" aria-labelledby="daftar-tema" data-reveal>
-    <div class="flex flex-wrap items-end justify-between gap-3">
+  <!-- ================= TEMA ================= -->
+  <section class="container-nm mt-12 pb-20" aria-labelledby="daftar-tema" data-reveal>
+    <div class="nm-learn-section-head">
       <div>
-        <p class="text-xs font-extrabold tracking-[0.2em] text-raspberry/50">02</p>
-        <h2 class="h2-nm mt-1" data-i18n="learn.title">Belajar</h2>
-        <p class="sub-nm" data-i18n="learn.backToAll">Lihat semua tema belajar</p>
+        <span class="nm-learn-kicker nm-learn-kicker--plain">
+          <Icon name="lucide:library" class="h-3.5 w-3.5" aria-hidden="true" />
+          <span data-en="Curriculum">Kurikulum</span>
+        </span>
+        <h2 id="daftar-tema" class="nm-learn-h2" data-en="All themes">Semua tema belajar</h2>
+        <p class="nm-learn-section-sub" data-i18n="learn.backToAll">Lihat semua tema belajar</p>
       </div>
-      <a href="/kalender-kehamilan" class="link-more whitespace-nowrap">
+      <a href="/kalender-kehamilan" class="link-more nm-learn-more whitespace-nowrap">
         <span data-i18n="topics.more">Mulai dari kalender</span>
-        <Icon name="lucide:arrow-right" class="h-3.5 w-3.5 text-raspberry" />
+        <Icon name="lucide:arrow-right" class="h-3.5 w-3.5" aria-hidden="true" />
       </a>
     </div>
 
-    <div class="mt-6 grid gap-4">
+    <div class="nm-learn-grid">
       {learnThemes.map((t) => (
-        <div class="card-soft group p-5 transition duration-300 hover:-translate-y-0.5 hover:border-raspberry/40 sm:p-6" data-learn-theme={t.slug}>
-          <div class="flex flex-wrap items-start gap-4">
-            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-blush/50 text-berry">
+        <article class="nm-learn-theme card-soft" data-learn-theme={t.slug}>
+          <header class="nm-learn-theme-head">
+            <span class="nm-learn-theme-ic" aria-hidden="true">
               <Icon name={t.icon} class="h-6 w-6" />
             </span>
             <div class="min-w-0 flex-1">
-              <h3 class="text-[17px] font-extrabold tracking-tight text-heading">{t.title}</h3>
-              <p class="mt-1 text-[13px] leading-relaxed text-muted" data-en={t.descEn}>{t.desc}</p>
-              <p class="mt-1.5 text-[11px] font-bold uppercase tracking-wide text-berry">
+              <h3 class="nm-learn-theme-title" data-en={t.titleEn}>{t.title}</h3>
+              <p class="nm-learn-theme-desc" data-en={t.descEn}>{t.desc}</p>
+            </div>
+            <span class="nm-learn-count-chip">
+              <Icon name="lucide:layers" class="h-3 w-3" aria-hidden="true" />
+              {t.lessons.length}
+            </span>
+          </header>
+
+          <div class="nm-learn-theme-progress">
+            <div class="nm-learn-theme-meta">
+              <span>
+                <span data-learn-theme-done>0</span>
+                <span data-i18n="learn.of">dari</span>
                 {t.lessons.length}
                 <span data-i18n="learn.modul">modul</span>
-              </p>
+              </span>
+              <span class="nm-learn-theme-pct" data-learn-theme-pct>0%</span>
+            </div>
+            <div class="nm-learn-track nm-learn-track--sm" aria-hidden="true">
+              <div class="nm-learn-fill" data-learn-bar style="width: 0%"></div>
             </div>
           </div>
-          <div class="mt-4">
-            <div class="h-2 overflow-hidden rounded-full bg-cream">
-              <div class="learn-theme-bar h-full rounded-full bg-sagesolid transition-all duration-500" data-learn-bar={t.slug} style="width: 0%"></div>
-            </div>
-          </div>
-          <ul class="mt-4 space-y-2">
-            {t.lessons.map((l) => (
+
+          <ul class="nm-learn-lessons">
+            {t.lessons.map((l, i) => (
               <li>
                 <a
                   href={"/learn/" + l.slug}
-                  class="flex items-center gap-3 rounded-xl border border-line p-3.5 transition hover:border-raspberry/40 hover:bg-cream"
+                  class="nm-learn-row"
                   data-learn-lesson={l.slug}
                 >
-                  <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-cream text-berry">
-                    <span class="lesson-ic-id">
-                      <Icon name="lucide:play" class="h-4 w-4" />
-                    </span>
-                    <span class="lesson-ic-done hidden text-white">
+                  <span class="nm-learn-ic" aria-hidden="true">
+                    <span class="lesson-ic-id nm-learn-num">{i + 1}</span>
+                    <span class="lesson-ic-done hidden nm-learn-check">
                       <Icon name="lucide:check" class="h-4 w-4" />
                     </span>
                   </span>
-                  <span class="min-w-0 flex-1">
-                    <span class="block text-[13.5px] font-bold leading-snug text-heading">{l.title}</span>
-                    <span class="mt-0.5 block text-[11.5px] text-muted">
-                      {l.minutes} min · <span data-en={l.levelEn}>{l.level}</span>
+
+                  <span class="nm-learn-row-main">
+                    <span class="nm-learn-row-title" data-en={l.titleEn}>{l.title}</span>
+                    <span class="nm-learn-row-meta">
+                      <span class="nm-learn-chip">
+                        <Icon name="lucide:clock" class="h-3 w-3" aria-hidden="true" />
+                        {l.minutes} min
+                      </span>
+                      <span class="nm-learn-chip nm-learn-chip--level">
+                        <span data-en={l.levelEn}>{l.level}</span>
+                      </span>
                     </span>
                   </span>
-                  <span class="learn-lesson-state shrink-0 rounded-full bg-cream px-3 py-1.5 text-[11px] font-bold text-berry" data-learn-row-state data-i18n="learn.start">
-                    Mulai modul
-                  </span>
+
+                  <span class="nm-learn-state" data-learn-row-state>Mulai modul</span>
+                  <Icon name="lucide:chevron-right" class="nm-learn-chev" aria-hidden="true" />
                 </a>
               </li>
             ))}
           </ul>
-        </div>
+        </article>
       ))}
     </div>
   </section>
@@ -138,9 +204,31 @@ const totalMinutes = allLessons.reduce((sum, l) => sum + l.minutes, 0);
 <script define:vars={{ themes: learnThemes, lessons: allLessons }}>
   const KEY = "nm-learn-progress";
   const bar = document.getElementById("nm-learn-bar");
+  const track = document.getElementById("nm-learn-track");
   const doneEl = document.getElementById("nm-learn-done-count");
   const totalEl = document.getElementById("nm-learn-total-count");
   const pctEl = document.getElementById("nm-learn-pct");
+
+  let DICT: Record<string, Record<string, string>> = {};
+  try {
+    DICT = JSON.parse(document.getElementById("nm-dict")?.textContent || "{}");
+  } catch {
+    DICT = {};
+  }
+
+  function readLang(arg?: string): string {
+    if (arg === "en" || arg === "id") return arg;
+    try {
+      return localStorage.getItem("nm-lang") === "en" ? "en" : "id";
+    } catch {
+      return "id";
+    }
+  }
+
+  function tr(key: string, lang: string, fallback: string): string {
+    const v = DICT[lang] && DICT[lang][key];
+    return v || fallback;
+  }
 
   function readDone(): string[] {
     try {
@@ -153,24 +241,23 @@ const totalMinutes = allLessons.reduce((sum, l) => sum + l.minutes, 0);
     }
   }
 
-  function writeDone(arr: string[]) {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(arr));
-    } catch {
-      /* abaikan */
-    }
-  }
+  function apply(langArg?: string) {
+    const lang = readLang(typeof langArg === "string" ? langArg : undefined);
+    const startLabel = tr("learn.start", lang, lang === "en" ? "Start lesson" : "Mulai modul");
+    const doneLabel = tr("learn.done", lang, lang === "en" ? "Done" : "Selesai");
 
-  function apply() {
     const doneList = readDone();
     const doneSet = new Set(doneList);
     const total = lessons.length;
     const doneCount = lessons.filter((l) => doneSet.has(l.slug)).length;
     const pct = total === 0 ? 0 : Math.round((doneCount / total) * 100);
+
     if (bar) bar.style.width = pct + "%";
+    if (track) track.setAttribute("aria-valuenow", String(pct));
     if (doneEl) doneEl.textContent = String(doneCount);
     if (totalEl) totalEl.textContent = String(total);
     if (pctEl) pctEl.textContent = pct + "%";
+
     document.querySelectorAll("[data-learn-theme]").forEach((themeEl) => {
       const themeSlug = themeEl.getAttribute("data-learn-theme");
       const theme = themes.find((t) => t.slug === themeSlug);
@@ -179,22 +266,542 @@ const totalMinutes = allLessons.reduce((sum, l) => sum + l.minutes, 0);
       const themePct = theme.lessons.length === 0 ? 0 : Math.round((themeDone / theme.lessons.length) * 100);
       const themeBar = themeEl.querySelector<HTMLElement>("[data-learn-bar]");
       if (themeBar) themeBar.style.width = themePct + "%";
+      const themeDoneEl = themeEl.querySelector<HTMLElement>("[data-learn-theme-done]");
+      if (themeDoneEl) themeDoneEl.textContent = String(themeDone);
+      const themePctEl = themeEl.querySelector<HTMLElement>("[data-learn-theme-pct]");
+      if (themePctEl) themePctEl.textContent = themePct + "%";
       theme.lessons.forEach((l) => {
         const row = themeEl.querySelector<HTMLElement>(`[data-learn-lesson="${l.slug}"]`);
         if (!row) return;
         const isDone = doneSet.has(l.slug);
-        row.classList.toggle("bg-cream", isDone);
-        row.classList.toggle("border-raspberry/40", isDone);
+        row.classList.toggle("is-done", isDone);
         row.querySelectorAll(".lesson-ic-id").forEach((ic) => ic.classList.toggle("hidden", isDone));
         row.querySelectorAll(".lesson-ic-done").forEach((ic) => ic.classList.toggle("hidden", !isDone));
         const state = row.querySelector<HTMLElement>("[data-learn-row-state]");
         if (state) {
-          state.classList.toggle("bg-cream", !isDone);
-          state.classList.toggle("text-berry", isDone);
+          state.textContent = isDone ? doneLabel : startLabel;
+          state.classList.toggle("is-done", isDone);
         }
       });
     });
   }
 
   apply();
+  window.addEventListener("nm-lang", (e) => apply((e as CustomEvent).detail));
+  window.addEventListener("pageshow", () => apply());
+  window.addEventListener("storage", (e) => {
+    if (e.key === KEY || e.key === "nm-lang") apply();
+  });
 </script>
+
+<style>
+  /* ---------- hero ---------- */
+  .nm-learn-hero-grid {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: 1.75rem;
+    align-items: stretch;
+  }
+  @media (min-width: 1024px) {
+    .nm-learn-hero-grid {
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 2rem;
+    }
+  }
+
+  .nm-learn-crumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 12.5px;
+    color: var(--nm-muted);
+  }
+  .nm-learn-crumb-sep {
+    width: 13px;
+    height: 13px;
+    opacity: 0.55;
+  }
+
+  .nm-learn-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    border-radius: 999px;
+    border: 1px solid var(--nm-line);
+    background: var(--nm-surface);
+    padding: 0.4rem 0.85rem;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--nm-berry);
+    box-shadow: var(--nm-shadow);
+  }
+  .nm-learn-kicker--plain {
+    background: var(--nm-cream);
+    border-color: transparent;
+    box-shadow: none;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 11px;
+  }
+
+  .nm-learn-title {
+    margin-top: 1rem;
+    font-size: clamp(2rem, 4.5vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+    color: var(--nm-heading);
+    text-wrap: balance;
+  }
+
+  .nm-learn-sub {
+    margin-top: 0.85rem;
+    max-width: 56ch;
+    font-size: 15.5px;
+    line-height: 1.7;
+    color: color-mix(in oklab, var(--nm-ink) 78%, transparent);
+  }
+
+  .nm-learn-cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  /* stats */
+  .nm-learn-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  @media (min-width: 1024px) {
+    .nm-learn-stats {
+      grid-template-columns: 1fr;
+      align-content: start;
+    }
+  }
+
+  .nm-learn-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    border-radius: 18px;
+    border: 1px solid var(--nm-line);
+    background: var(--nm-surface);
+    padding: 1rem 1.1rem;
+    box-shadow: var(--nm-shadow);
+    transition:
+      transform 0.25s ease,
+      border-color 0.25s ease;
+  }
+  .nm-learn-stat:hover {
+    transform: translateY(-2px);
+    border-color: var(--nm-line-strong);
+  }
+  .nm-learn-stat-ic {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    background: var(--nm-cream);
+    color: var(--nm-raspberry);
+  }
+  .nm-learn-stat-num {
+    font-size: 1.65rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: var(--nm-heading);
+    font-variant-numeric: tabular-nums;
+  }
+  .nm-learn-stat-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--nm-muted);
+  }
+
+  /* ---------- progress ---------- */
+  .nm-learn-progress {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: 1.4rem 1.5rem;
+  }
+  @media (min-width: 640px) {
+    .nm-learn-progress {
+      padding: 1.6rem 1.75rem;
+    }
+  }
+  .nm-learn-progress-main {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    min-width: 0;
+  }
+  .nm-learn-progress-ic {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--nm-plum), var(--nm-raspberry-solid));
+    color: #fff;
+    box-shadow: var(--nm-shadow);
+  }
+  .nm-learn-progress-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--nm-heading);
+  }
+  .nm-learn-progress-sub {
+    margin-top: 0.2rem;
+    font-size: 13px;
+    color: var(--nm-muted);
+  }
+  .nm-learn-progress-sub strong {
+    color: var(--nm-heading);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .nm-learn-progress-sep {
+    margin: 0 0.25rem;
+    opacity: 0.6;
+  }
+  .nm-learn-progress-side {
+    min-width: 220px;
+    flex: 1 1 240px;
+    max-width: 360px;
+  }
+  .nm-learn-progress-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--nm-muted);
+  }
+  .nm-learn-progress-pct {
+    color: var(--nm-raspberry);
+    font-variant-numeric: tabular-nums;
+    font-size: 12.5px;
+  }
+
+  /* progress track */
+  .nm-learn-track {
+    position: relative;
+    height: 10px;
+    margin-top: 0.55rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--nm-cream);
+    border: 1px solid var(--nm-line);
+  }
+  .nm-learn-track--sm {
+    height: 7px;
+    margin-top: 0.45rem;
+    border: 0;
+  }
+  .nm-learn-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--nm-sage-solid), var(--nm-sage-dark));
+    transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* ---------- section head ---------- */
+  .nm-learn-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .nm-learn-h2 {
+    margin-top: 0.6rem;
+    font-size: clamp(1.4rem, 2.6vw, 1.75rem);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--nm-heading);
+  }
+  .nm-learn-section-sub {
+    margin-top: 0.35rem;
+    font-size: 14px;
+    color: var(--nm-muted);
+  }
+  .nm-learn-more {
+    padding-bottom: 0.2rem;
+  }
+
+  /* ---------- theme grid ---------- */
+  .nm-learn-grid {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 1.5rem;
+  }
+  @media (min-width: 1024px) {
+    .nm-learn-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .nm-learn-theme {
+    display: flex;
+    flex-direction: column;
+    padding: 1.35rem;
+    transition:
+      transform 0.3s ease,
+      border-color 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+  @media (min-width: 640px) {
+    .nm-learn-theme {
+      padding: 1.5rem;
+    }
+  }
+  .nm-learn-theme:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in oklab, var(--nm-raspberry) 40%, var(--nm-line));
+    box-shadow: var(--nm-shadow-lift);
+  }
+
+  .nm-learn-theme-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+  }
+  .nm-learn-theme-ic {
+    display: inline-grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: var(--nm-cream);
+    color: var(--nm-berry);
+    border: 1px solid var(--nm-line);
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease,
+      transform 0.25s ease;
+  }
+  .nm-learn-theme:hover .nm-learn-theme-ic {
+    background: var(--nm-blush);
+    color: var(--nm-raspberry);
+    transform: rotate(-4deg) scale(1.04);
+  }
+  .nm-learn-theme-title {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    color: var(--nm-heading);
+  }
+  .nm-learn-theme-desc {
+    margin-top: 0.3rem;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--nm-muted);
+  }
+  .nm-learn-count-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    flex-shrink: 0;
+    border-radius: 999px;
+    border: 1px solid var(--nm-line);
+    background: var(--nm-cream);
+    padding: 0.25rem 0.6rem;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--nm-berry);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* theme progress */
+  .nm-learn-theme-progress {
+    margin-top: 1.1rem;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--nm-line);
+  }
+  .nm-learn-theme-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--nm-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .nm-learn-theme-pct {
+    font-weight: 800;
+    color: var(--nm-raspberry);
+  }
+
+  /* lessons */
+  .nm-learn-lessons {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 1.1rem;
+    list-style: none;
+    padding: 0;
+  }
+
+  .nm-learn-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    border-radius: 14px;
+    border: 1px solid var(--nm-line);
+    background: var(--nm-surface);
+    padding: 0.7rem 0.8rem;
+    transition:
+      transform 0.2s ease,
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .nm-learn-row:hover {
+    transform: translateX(3px);
+    border-color: color-mix(in oklab, var(--nm-raspberry) 45%, var(--nm-line));
+    background: var(--nm-cream-2);
+    box-shadow: var(--nm-shadow);
+  }
+  .nm-learn-row.is-done {
+    background: var(--nm-cream);
+    border-color: color-mix(in oklab, var(--nm-raspberry) 35%, var(--nm-line));
+  }
+
+  .nm-learn-ic {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: var(--nm-cream);
+    color: var(--nm-berry);
+    border: 1px solid var(--nm-line);
+    font-variant-numeric: tabular-nums;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      color 0.2s ease;
+  }
+  .nm-learn-num {
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .nm-learn-row:hover .nm-learn-ic {
+    border-color: color-mix(in oklab, var(--nm-raspberry) 45%, var(--nm-line));
+  }
+  .nm-learn-row.is-done .nm-learn-ic {
+    background: var(--nm-sage-solid);
+    border-color: var(--nm-sage-solid);
+    color: #fff;
+  }
+  .nm-learn-check {
+    color: #fff;
+  }
+
+  .nm-learn-row-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 0;
+    flex: 1;
+  }
+  .nm-learn-row-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--nm-heading);
+  }
+  .nm-learn-row-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .nm-learn-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border-radius: 999px;
+    background: var(--nm-cream);
+    border: 1px solid var(--nm-line);
+    padding: 0.12rem 0.5rem;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--nm-muted);
+  }
+  .nm-learn-chip--level {
+    color: var(--nm-berry);
+  }
+
+  .nm-learn-state {
+    flex-shrink: 0;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: var(--nm-cream);
+    padding: 0.3rem 0.7rem;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+    color: var(--nm-berry);
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+  .nm-learn-state.is-done {
+    background: var(--nm-sagepale);
+    border-color: color-mix(in oklab, var(--nm-sage-solid) 35%, transparent);
+    color: var(--nm-pine);
+  }
+
+  .nm-learn-chev {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: var(--nm-muted);
+    transition:
+      transform 0.2s ease,
+      color 0.2s ease;
+  }
+  .nm-learn-row:hover .nm-learn-chev {
+    transform: translateX(2px);
+    color: var(--nm-raspberry);
+  }
+
+  /* On narrow screens, let the row wrap so nothing is cramped. */
+  @media (max-width: 560px) {
+    .nm-learn-state {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nm-learn-stat:hover,
+    .nm-learn-theme:hover,
+    .nm-learn-row:hover,
+    .nm-learn-row:hover .nm-learn-chev,
+    .nm-learn-theme:hover .nm-learn-theme-ic {
+      transform: none;
+    }
+  }
+</style>

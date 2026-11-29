@@ -14,12 +14,40 @@ if (!lesson) {
   return Astro.redirect("/learn");
 }
 
-const lessons = getLearnLessons();
-const idx = lessons.findIndex((l) => l.slug === lesson.slug);
-const prev = idx > 0 ? lessons[idx - 1] : undefined;
-const next = idx < lessons.length - 1 ? lessons[idx + 1] : undefined;
 const theme = getLearnTheme(lesson.theme ?? "");
+const themeLessons = theme ? theme.lessons : [lesson];
+const ci = themeLessons.findIndex((l) => l.slug === lesson.slug);
+const chapterIdx = ci < 0 ? 0 : ci;
+const prev = chapterIdx > 0 ? themeLessons[chapterIdx - 1] : undefined;
+const next = chapterIdx < themeLessons.length - 1 ? themeLessons[chapterIdx + 1] : undefined;
+
 const sources = toSourceLinks(lesson.sources);
+const courseTitle = theme?.title ?? lesson.title;
+const courseTitleEn = theme?.titleEn ?? lesson.titleEn;
+const chapterN = chapterIdx + 1;
+const chapterM = themeLessons.length;
+const pillBab = `Bab ${chapterN} dari ${chapterM}`;
+const pillBabEn = `Chapter ${chapterN} of ${chapterM}`;
+
+// Menit baca per bagian, dibagi proporsional dari jumlah kata.
+const countWords = (t: string) => t.trim().split(/\s+/).length;
+const sectionTimes: number[] = (() => {
+  const counts = lesson.sections.map((s) => s.p.reduce((n, t) => n + countWords(t), 0));
+  const total = counts.reduce((n, w) => n + w, 0) || 1;
+  return counts.map((w) => Math.max(1, Math.round((lesson.minutes * w) / total)));
+})();
+
+const sectionIcons = [
+  "lucide:book-open",
+  "lucide:list-checks",
+  "lucide:heart-pulse",
+  "lucide:shield-check",
+  "lucide:clipboard-list",
+  "lucide:sparkles",
+];
+
+const themeSectionTotal = themeLessons.reduce((n, l) => n + l.sections.length, 0);
+const chapterMeta = themeLessons.map((l, i) => ({ slug: l.slug, n: i + 1, total: l.sections.length }));
 
 const faqSchema = {
   "@context": "https://schema.org",
@@ -51,143 +79,425 @@ const faqSchema = {
       <span aria-hidden="true">/</span>
       <a href="/learn" class="hover:text-raspberry" data-i18n="nav.learn">Belajar</a>
       <span aria-hidden="true">/</span>
-      <span class="font-semibold text-ink" data-en={lesson.titleEn}>{lesson.title}</span>
+      <span class="min-w-0 truncate font-semibold text-ink" data-en={courseTitleEn}>{courseTitle}</span>
+      <span aria-hidden="true">/</span>
+      <span class="min-w-0 truncate font-semibold text-raspberry" data-en={lesson.titleEn}>{lesson.title}</span>
     </nav>
 
-    <div class="mt-4">
-      <a href="/learn" class="link-more" data-i18n="learn.backToAll">Lihat semua tema belajar</a>
-    </div>
-
-    <div class="mt-4 flex flex-wrap items-center gap-2 text-[11px]">
-      <span class="rounded-full bg-blush px-3 py-1 font-bold uppercase tracking-wide text-heading">{theme?.title ?? lesson.theme}</span>
-      <span class="inline-flex items-center gap-1 text-muted">
-        <Icon name="lucide:clock-3" class="h-3.5 w-3.5" />
-        {lesson.minutes} <span data-i18n="arts.min">menit baca</span>
-      </span>
-      <span class="text-muted">Level: <span data-en={lesson.levelEn}>{lesson.level}</span></span>
-    </div>
-
-    <h1 class="mt-3 max-w-[780px] text-[clamp(1.7rem,4vw,2.5rem)] font-extrabold leading-[1.15] tracking-tight text-heading" data-en={lesson.titleEn}>
-      {lesson.title}
-    </h1>
-    <p class="mt-2 max-w-[640px] text-[15px] leading-relaxed text-ink/75" data-en={lesson.descEn}>{lesson.desc}</p>
-
-    <div class="mt-6 flex flex-wrap items-center gap-3 no-print">
-      <button
-        type="button"
-        id="nm-learn-toggle"
-        data-lesson={lesson.slug}
-        class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-5 py-3 text-sm font-bold text-ink transition hover:border-raspberry"
-        aria-pressed="false"
+    <div class="mt-5 grid items-start gap-6 lg:grid-cols-[290px_minmax(0,1fr)] xl:grid-cols-[290px_minmax(0,1fr)_304px]">
+      <!-- ============ Sidebar kiri: daftar bab ============ -->
+      <aside
+        class="no-scrollbar no-print min-w-0 lg:sticky lg:top-24 lg:max-h-[calc(100dvh_-_7rem)] lg:self-start lg:overflow-y-auto lg:pr-1"
+        aria-label="Daftar bab kelas"
       >
-        <Icon name="lucide:check" class="h-4 w-4 text-raspberry" />
-        <span id="nm-learn-toggle-label" data-i18n="learn.markDone">Tandai sebagai selesai</span>
-      </button>
-    </div>
+        <details class="learn-details" id="nm-course-nav" open>
+          <summary class="card-soft flex items-center gap-3 p-3 transition hover:border-raspberry/40">
+            <span class="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-blush">
+              <img src="/img/img.webp" alt="" class="h-full w-full object-cover" loading="lazy" />
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-[10px] font-bold uppercase tracking-[0.18em] text-raspberry" data-i18n="learn.kicker">Kursus</span>
+              <span class="mt-0.5 block truncate text-[14px] font-extrabold leading-snug text-heading" data-en={courseTitleEn}>{courseTitle}</span>
+              <span class="mt-0.5 block text-[11.5px] text-muted">
+                {themeLessons.length} <span data-i18n="learn.modul">modul</span>
+                <span aria-hidden="true"> · </span>
+                {themeSectionTotal} <span data-i18n="learn.parts">bagian</span>
+              </span>
+            </span>
+            <Icon name="lucide:chevron-down" class="learn-chev h-4 w-4 shrink-0 text-muted" />
+          </summary>
 
-    <div class="mt-8 grid gap-8 lg:grid-cols-[1fr_300px]">
-      <div>
-        <div class="rounded-2xl border border-sagepale bg-sagepale/45 p-4 sm:p-5">
-          <p class="flex items-center gap-2 text-sm font-extrabold text-forest">
-            <Icon name="lucide:clipboard-check" class="h-4 w-4 text-pine" />
-            <span data-i18n="learn.objectives">Tujuan pembelajaran</span>
-          </p>
-          <ol class="mt-4 space-y-3">
-            {lesson.objectives.map((o, i) => (
-              <li class="flex gap-3 text-[15px] leading-relaxed text-ink/85">
-                <span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-blush/50 text-[12px] font-bold text-berry">{i + 1}</span>
-                <span data-en={o.textEn}>{o.text}</span>
-              </li>
-            ))}
+          <div class="card-soft mt-3 p-4">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-[12.5px] font-extrabold text-heading" data-i18n="learn.progress">Progres belajar</p>
+              <p class="text-[12.5px] font-extrabold text-raspberry" id="nm-theme-pct">0%</p>
+            </div>
+            <div class="mt-2 h-2 overflow-hidden rounded-full bg-cream">
+              <div id="nm-theme-bar" class="h-full rounded-full bg-sagesolid transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <p class="mt-1.5 text-[11px] text-muted">
+              <span id="nm-theme-parts">0</span>
+              <span data-i18n="learn.of">dari</span>
+              {themeSectionTotal}
+              <span data-i18n="learn.parts">bagian</span>
+              <span data-i18n="learn.doneLower">selesai</span>
+            </p>
+          </div>
+
+          <ol class="mt-3 space-y-1.5">
+            {
+              themeLessons.map((l, i) => {
+                const active = l.slug === lesson.slug;
+                return (
+                  <li class="overflow-hidden rounded-2xl border border-line bg-surface" data-chapter={l.slug}>
+                    {active ? (
+                      <div class="flex items-center gap-2.5 bg-blush/45 px-3 py-2.5">
+                        <span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-raspberry text-[11.5px] font-extrabold text-white">{i + 1}</span>
+                        <span class="min-w-0 flex-1">
+                          <span class="block truncate text-[13px] font-extrabold leading-snug text-heading" data-en={l.titleEn}>{l.title}</span>
+                        </span>
+                        <span class="shrink-0 text-[11px] font-bold text-berry" data-chapter-pct={l.slug}>0%</span>
+                        <span class="nm-check" data-chapter-check={l.slug} data-on="false" aria-hidden="true">
+                          <Icon name="lucide:check" class="h-3 w-3" />
+                        </span>
+                      </div>
+                    ) : (
+                      <a
+                        href={"/learn/" + l.slug}
+                        class="flex items-center gap-2.5 px-3 py-2.5 transition hover:bg-cream"
+                      >
+                        <span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-cream text-[11.5px] font-extrabold text-berry">{i + 1}</span>
+                        <span class="min-w-0 flex-1">
+                          <span class="block truncate text-[13px] font-bold leading-snug text-ink" data-en={l.titleEn}>{l.title}</span>
+                        </span>
+                        <span class="shrink-0 text-[11px] font-bold text-muted" data-chapter-pct={l.slug}>0%</span>
+                        <span class="nm-check" data-chapter-check={l.slug} data-on="false" aria-hidden="true">
+                          <Icon name="lucide:check" class="h-3 w-3" />
+                        </span>
+                      </a>
+                    )}
+                    {active && (
+                      <ul class="space-y-0.5 p-1.5 pt-1">
+                        {l.sections.map((s, j) => (
+                          <li class="flex items-center gap-2 rounded-xl px-1.5 py-1.5 transition hover:bg-cream" data-sub={`${l.slug}:${j}`}>
+                            <a href={`#bagian-${j + 1}`} data-toc-link class="flex min-w-0 flex-1 items-center gap-2 text-[12.5px] font-medium transition hover:text-raspberry">
+                              <span class="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-sagepale text-[10px] font-extrabold text-pine">{i + 1}.{j + 1}</span>
+                              <span class="min-w-0 flex-1 truncate" data-en={s.hEn}>{s.h}</span>
+                              <span class="shrink-0 text-[10.5px] text-muted">{sectionTimes[j]} mnt</span>
+                            </a>
+                            <button
+                              type="button"
+                              class="nm-check"
+                              data-section={`${l.slug}:${j}`}
+                              data-on="false"
+                              aria-pressed="false"
+                              aria-label={`Tandai bagian ${s.h}`}
+                            >
+                              <Icon name="lucide:check" class="h-3 w-3" />
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                );
+              })
+            }
           </ol>
+
+          <div class="mt-3 rounded-2xl bg-gradient-to-br from-blush via-rose/80 to-raspberry p-4 text-white">
+            <p class="flex items-center gap-2 text-[13px] font-extrabold">
+              <Icon name="lucide:lightbulb" class="h-4 w-4" />
+              <span data-i18n="learn.tipsH">Tips Belajar</span>
+            </p>
+            <p class="mt-1.5 text-[12.5px] leading-relaxed text-white/90" data-i18n="learn.tipsBody">
+              Kerjakan satu bab tiap hari. Tandai bagian yang sudah dibaca, lalu simpan poin penting di tab Catatan Saya.
+            </p>
+          </div>
+
+          <a href="/learn" class="mt-3 block pb-1 text-center text-[12px] font-bold text-raspberry transition hover:underline" data-i18n="learn.backToAll">
+            Lihat semua tema belajar
+          </a>
+        </details>
+      </aside>
+
+      <!-- ============ Kolom tengah: isi modul ============ -->
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2.5 text-[11.5px]">
+          <span class="inline-flex items-center rounded-full bg-blush px-3.5 py-1.5 font-extrabold uppercase tracking-wide text-berry" data-en={pillBabEn}>{pillBab}</span>
+          <span class="chip-nm font-bold" >
+            <Icon name="lucide:list-checks" class="h-3.5 w-3.5 text-sagesolid" />
+            <span id="nm-parts-done">0</span>
+            <span data-i18n="learn.of">dari</span>
+            {lesson.sections.length}
+            <span data-i18n="learn.parts">bagian</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-muted">
+            <Icon name="lucide:clock-3" class="h-3.5 w-3.5" />
+            {lesson.minutes} <span data-i18n="arts.min">menit baca</span>
+          </span>
+          <span class="text-muted">Level: <span data-en={lesson.levelEn}>{lesson.level}</span></span>
         </div>
 
-        {lesson.sections.map((s, i) => (
-          <section class="mt-8 scroll-mt-24" id={"bagian-" + (i + 1)} data-toc-section>
-            <h2 class="flex items-baseline gap-2.5 text-[19px] font-extrabold tracking-tight text-heading">
-              <span class="grid h-7 w-7 shrink-0 translate-y-1 place-items-center rounded-full bg-blush/50 text-[13px] text-berry">{i + 1}</span>
-              <span data-en={s.hEn}>{s.h}</span>
-            </h2>
-            {s.p.map((t, j) => (
-              <p class="mt-2.5 text-[15px] leading-[1.85] text-ink/85" data-en={s.pEn[j] ?? t}>{t}</p>
-            ))}
-          </section>
-        ))}
+        <h1 class="mt-4 text-[clamp(1.7rem,4vw,2.5rem)] font-extrabold leading-[1.15] tracking-tight text-heading" data-en={lesson.titleEn}>
+          {lesson.title}
+        </h1>
+        <p class="mt-2.5 max-w-[640px] text-[15px] leading-relaxed text-ink/75" data-en={lesson.descEn}>{lesson.desc}</p>
 
-        <div class="mt-8 rounded-2xl bg-blush/25 p-4 sm:p-5">
-          <p class="flex items-center gap-2 text-sm font-bold text-berry">
-            <Icon name="lucide:triangle-alert" class="h-4 w-4" />
-            <span data-i18n="learn.dangerH">Kapan harus ke faskes atau dokter</span>
-          </p>
-          <p class="mt-1.5 text-sm leading-relaxed text-ink/80">{lesson.danger}</p>
-        </div>
-
-        <div class="mt-8">
-          <p class="text-[15px] font-extrabold text-heading" data-i18n="learn.faqH">Pertanyaan umum</p>
-          <div class="mt-2.5 space-y-2">
-            {lesson.faqs.map((f) => (
-              <details class="faq-nm">
-                <summary data-en={f.qEn}>{f.q}</summary>
-                <p data-en={f.aEn}>{f.a}</p>
-              </details>
-            ))}
+        <!-- Tab -->
+        <div class="mt-6 flex items-center justify-between gap-3 border-b border-line no-print" id="nm-tabs">
+          <div class="flex min-w-0 items-center gap-0.5 overflow-x-auto no-scrollbar" role="tablist" aria-label="Bagian halaman modul">
+            <button type="button" class="nm-tab" role="tab" id="tb-materi" aria-controls="tp-materi" aria-selected="true" data-tab="materi">
+              <span class="nm-tab-dot" aria-hidden="true"></span>
+              <span data-i18n="learn.tabMateri">Materi</span>
+            </button>
+            <button type="button" class="nm-tab" role="tab" id="tb-video" aria-controls="tp-video" aria-selected="false" data-tab="video">
+              <span class="nm-tab-dot" aria-hidden="true"></span>
+              <span data-i18n="learn.tabVideo">Video</span>
+            </button>
+            <button type="button" class="nm-tab" role="tab" id="tb-evaluasi" aria-controls="tp-evaluasi" aria-selected="false" data-tab="evaluasi">
+              <span class="nm-tab-dot" aria-hidden="true"></span>
+              <span data-i18n="learn.tabEval">Evaluasi</span>
+            </button>
+            <button type="button" class="nm-tab" role="tab" id="tb-catatan" aria-controls="tp-catatan" aria-selected="false" data-tab="catatan">
+              <span class="nm-tab-dot" aria-hidden="true"></span>
+              <span data-i18n="learn.tabNotes">Catatan Saya</span>
+            </button>
           </div>
         </div>
 
-        <section class="mt-8 rounded-2xl border border-line bg-paper p-5 sm:p-6" aria-labelledby="sumber-kelas">
-          <h2 id="sumber-kelas" class="h2-nm flex items-center gap-2" data-i18n="learn.sourceH">
-            <Icon name="lucide:book-open-check" class="h-4.5 w-4.5 text-pine" />
-            Sumber dan rujukan
-          </h2>
-          <ol class="mt-3 space-y-2.5">
-            {sources.map((s, i) => (
-              <li class="flex gap-2.5 text-[13px] leading-relaxed text-ink/80">
-                <span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-sagepale text-[10px] font-bold text-forest">{i + 1}</span>
-                <a href={s.url} target="_blank" rel="noopener noreferrer" class="underline decoration-line underline-offset-4 transition hover:text-raspberry hover:decor-raspberry">
-                  {s.label}
-                  <Icon name="lucide:external-link" class="ml-1 inline h-3 w-3 text-raspberry" />
-                </a>
-              </li>
-            ))}
-          </ol>
-        </section>
+        <!-- Panel: Materi -->
+        <div id="tp-materi" role="tabpanel" aria-labelledby="tb-materi" tabindex="0">
+          <div class="mt-6 rounded-2xl border border-sagepale bg-sagepale/45 p-4 sm:p-5">
+            <p class="flex items-center gap-2 text-sm font-extrabold text-forest">
+              <Icon name="lucide:clipboard-check" class="h-4 w-4 text-pine" />
+              <span data-i18n="learn.objectives">Tujuan pembelajaran</span>
+            </p>
+            <ul class="mt-3.5 space-y-2.5">
+              {lesson.objectives.map((o) => (
+                <li class="flex gap-3 text-[14.5px] leading-relaxed text-ink/85">
+                  <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-sagesolid text-white">
+                    <Icon name="lucide:check" class="h-3 w-3" />
+                  </span>
+                  <span data-en={o.textEn}>{o.text}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-        <nav class="mt-8 grid gap-3 sm:grid-cols-2" aria-label="Modul sebelum dan sesudah">
+          <h2 class="mt-8 text-[15px] font-extrabold tracking-tight text-heading" data-i18n="learn.materi">Isi materi</h2>
+          <div class="mt-3 space-y-4">
+            {lesson.sections.map((s, i) => (
+              <section class="card-soft scroll-mt-28 p-4 sm:p-5" id={`bagian-${i + 1}`} data-toc-section>
+                <div class="flex gap-4">
+                  <div class="min-w-0 flex-1">
+                    <h3 class="flex items-baseline gap-2.5 text-[16.5px] font-extrabold tracking-tight text-heading">
+                      <span class="grid h-7 w-7 shrink-0 translate-y-0.5 place-items-center rounded-full bg-blush/60 text-[12.5px] font-extrabold text-berry">{i + 1}</span>
+                      <span data-en={s.hEn}>{s.h}</span>
+                    </h3>
+                    <div class="mt-2.5 space-y-2">
+                      {s.p.map((t, j) => (
+                        <p class="text-[14.5px] leading-[1.85] text-ink/85" data-en={s.pEn[j] ?? t}>{t}</p>
+                      ))}
+                    </div>
+                  </div>
+                  <span class="hidden h-24 w-24 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-blush via-rose/70 to-raspberry text-white sm:grid" aria-hidden="true">
+                    <Icon name={sectionIcons[i % sectionIcons.length]} class="h-9 w-9" />
+                  </span>
+                </div>
+              </section>
+            ))}
+          </div>
+
+          <div class="mt-8 rounded-2xl bg-blush/25 p-4 sm:p-5">
+            <p class="flex items-center gap-2 text-sm font-bold text-berry">
+              <Icon name="lucide:triangle-alert" class="h-4 w-4" />
+              <span data-i18n="learn.dangerH">Kapan harus ke faskes atau dokter</span>
+            </p>
+            <p class="mt-1.5 text-sm leading-relaxed text-ink/80">{lesson.danger}</p>
+          </div>
+
+          <div class="mt-8">
+            <p class="text-[15px] font-extrabold text-heading" data-i18n="learn.faqH">Pertanyaan umum</p>
+            <div class="mt-2.5 space-y-2">
+              {lesson.faqs.map((f) => (
+                <details class="faq-nm">
+                  <summary data-en={f.qEn}>{f.q}</summary>
+                  <p data-en={f.aEn}>{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+
+          <section class="mt-8 rounded-2xl border border-line bg-paper p-5 sm:p-6" aria-labelledby="sumber-kelas">
+            <h2 id="sumber-kelas" class="h2-nm flex items-center gap-2" data-i18n="learn.sourceH">
+              <Icon name="lucide:book-open-check" class="h-4.5 w-4.5 text-pine" />
+              Sumber dan rujukan
+            </h2>
+            <ol class="mt-3 space-y-2.5">
+              {sources.map((s, i) => (
+                <li class="flex gap-2.5 text-[13px] leading-relaxed text-ink/80">
+                  <span class="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-sagepale text-[10px] font-bold text-forest">{i + 1}</span>
+                  <a href={s.url} target="_blank" rel="noopener noreferrer" class="underline decoration-line underline-offset-4 transition hover:text-raspberry hover:decoration-raspberry">
+                    {s.label}
+                    <Icon name="lucide:external-link" class="ml-1 inline h-3 w-3 text-raspberry" />
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+
+        <!-- Panel: Video -->
+        <div id="tp-video" role="tabpanel" aria-labelledby="tb-video" tabindex="0" hidden>
+          <div class="card-soft mt-6 overflow-hidden p-0">
+            <div class="relative aspect-video w-full overflow-hidden bg-gradient-to-br from-plum via-raspberry to-rose">
+              <img src="/img/img.webp" alt="" class="absolute inset-0 h-full w-full object-cover opacity-30" loading="lazy" />
+              <span class="absolute inset-0 grid place-items-center" aria-hidden="true">
+                <span class="grid h-16 w-16 place-items-center rounded-full bg-white/90 text-raspberry shadow-[var(--nm-shadow-lift)]">
+                  <Icon name="lucide:play" class="h-7 w-7 translate-x-0.5" />
+                </span>
+              </span>
+            </div>
+            <div class="p-5">
+              <p class="text-[15px] font-extrabold text-heading" data-i18n="learn.videoH">Video Demonstrasi</p>
+              <p class="mt-1.5 text-[14px] leading-relaxed text-ink/80" data-i18n="learn.videoNote">
+                Video untuk modul ini belum tersedia. Gunakan materi bacaan dan daftar langkah sebagai gantinya.
+              </p>
+              <button type="button" class="btn-sage mt-4" data-tab-go="materi">
+                <Icon name="lucide:book-open" class="h-4 w-4" />
+                <span data-i18n="learn.tabMateri">Materi</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel: Evaluasi -->
+        <div id="tp-evaluasi" role="tabpanel" aria-labelledby="tb-evaluasi" tabindex="0" hidden>
+          <div class="card-soft mt-6 p-5 sm:p-6">
+            <p class="flex items-center gap-2 text-[15px] font-extrabold text-heading">
+              <Icon name="lucide:list-checks" class="h-4.5 w-4.5 text-raspberry" />
+              <span data-i18n="learn.evalH">Evaluasi Mandiri</span>
+            </p>
+            <p class="mt-1.5 text-[13.5px] leading-relaxed text-muted" data-i18n="learn.evalSub">
+              Centang poin yang sudah Anda pahami. Tandai modul selesai setelah semua poin tercapai.
+            </p>
+            <ul class="mt-4 space-y-2.5">
+              {lesson.objectives.map((o, i) => (
+                <li class="flex items-start gap-3 rounded-xl border border-line bg-surface2 p-3.5">
+                  <input
+                    type="checkbox"
+                    id={`ev-${i}`}
+                    data-eval={i}
+                    class="mt-0.5 h-4.5 w-4.5 shrink-0 cursor-pointer accent-sagesolid"
+                  />
+                  <label for={`ev-${i}`} class="cursor-pointer text-[14px] leading-relaxed text-ink/85" data-en={o.textEn}>{o.text}</label>
+                </li>
+              ))}
+            </ul>
+
+            <div class="mt-5 flex flex-wrap items-center gap-3 border-t border-line pt-5">
+              <button
+                type="button"
+                id="nm-learn-toggle"
+                data-lesson={lesson.slug}
+                class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-5 py-3 text-sm font-bold text-ink transition hover:border-raspberry"
+                aria-pressed="false"
+              >
+                <Icon name="lucide:check" class="h-4 w-4" />
+                <span id="nm-learn-toggle-label">Tandai sebagai selesai</span>
+              </button>
+              {
+                next ? (
+                  <a href={`/learn/${next.slug}`} class="btn-outline text-[13px]">
+                    <span data-i18n="learn.nextModul">Modul berikutnya</span>
+                    <Icon name="lucide:arrow-right" class="h-3.5 w-3.5" />
+                  </a>
+                ) : (
+                  <a href="/learn" class="btn-outline text-[13px]">
+                    <span data-i18n="learn.backList">Kembali ke daftar</span>
+                    <Icon name="lucide:arrow-right" class="h-3.5 w-3.5" />
+                  </a>
+                )
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel: Catatan Saya -->
+        <div id="tp-catatan" role="tabpanel" aria-labelledby="tb-catatan" tabindex="0" hidden>
+          <div class="card-soft mt-6 p-5 sm:p-6">
+            <p class="text-[15px] font-extrabold text-heading" data-i18n="learn.notesH">Catatan Saya</p>
+            <p class="mt-1.5 text-[13.5px] leading-relaxed text-muted" data-i18n="learn.notesSub">
+              Catatan tersimpan otomatis di perangkat Anda.
+            </p>
+            <textarea
+              id="nm-note"
+              rows="9"
+              class="field-nm mt-4 resize-none leading-relaxed"
+              placeholder="Tulis catatan untuk modul ini..."
+              data-i18n-ph="learn.notesPh"
+              data-en-ph="Write notes for this lesson..."
+            ></textarea>
+            <p class="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-muted">
+              <span class="inline-flex items-center gap-1.5">
+                <Icon name="lucide:save" class="h-3.5 w-3.5 text-sagesolid" />
+                <span data-i18n="learn.notesSaved">Tersimpan otomatis</span>
+              </span>
+              <span>
+                <span id="nm-note-count">0</span>
+                <span data-i18n="learn.chars">karakter</span>
+              </span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Navigasi bawah -->
+        <nav class="mt-8 grid gap-3 border-t border-line pt-6 sm:grid-cols-2 no-print" aria-label="Navigasi modul">
           {
             prev ? (
-              <a href={"/learn/" + prev.slug} class="card-soft block p-4 transition hover:-translate-y-0.5">
-                <p class="text-[11px] font-bold uppercase tracking-wide text-muted" data-i18n="learn.prev">Sebelumnya</p>
-                <p class="mt-1 text-[13.5px] font-bold leading-snug text-heading" data-en={prev.titleEn}>{prev.title}</p>
+              <a href={`/learn/${prev.slug}`} class="group flex min-w-0 items-center gap-3 rounded-2xl border border-line bg-surface p-4 transition hover:-translate-y-0.5 hover:border-raspberry/40">
+                <Icon name="lucide:arrow-left" class="h-4 w-4 shrink-0 text-muted transition group-hover:-translate-x-0.5" />
+                <span class="min-w-0">
+                  <span class="block text-[11px] font-bold uppercase tracking-wide text-muted" data-i18n="learn.prev">Sebelumnya</span>
+                  <span class="mt-0.5 block truncate text-[13.5px] font-bold text-heading" data-en={prev.titleEn}>{prev.title}</span>
+                </span>
               </a>
             ) : (
-              <span />
-            )
-          }
-          {
-            next ? (
-              <a href={"/learn/" + next.slug} class="card-soft block p-4 text-right transition hover:-translate-y-0.5">
-                <p class="text-[11px] font-bold uppercase tracking-wide text-muted" data-i18n="learn.next">Berikutnya</p>
-                <p class="mt-1 text-[13.5px] font-bold leading-snug text-heading" data-en={next.titleEn}>{next.title}</p>
+              <a href="/learn" class="group flex min-w-0 items-center gap-3 rounded-2xl border border-line bg-surface p-4 transition hover:-translate-y-0.5 hover:border-raspberry/40">
+                <Icon name="lucide:arrow-left" class="h-4 w-4 shrink-0 text-muted transition group-hover:-translate-x-0.5" />
+                <span class="min-w-0">
+                  <span class="block text-[11px] font-bold uppercase tracking-wide text-muted" data-i18n="learn.prev">Sebelumnya</span>
+                  <span class="mt-0.5 block truncate text-[13.5px] font-bold text-heading" data-i18n="learn.backList">Kembali ke daftar</span>
+                </span>
               </a>
-            ) : (
-              <span />
             )
           }
+          <button
+            type="button"
+            id="nm-next-btn"
+            class="group flex min-w-0 items-center justify-end gap-3 rounded-2xl bg-sagesolid p-4 text-white transition hover:-translate-y-0.5 hover:bg-sagedark"
+          >
+            <span class="min-w-0 text-right">
+              <span class="block truncate text-[11px] font-bold uppercase tracking-wide text-white/75" id="nm-next-label">Lanjut ke Evaluasi</span>
+              <span class="mt-0.5 block truncate text-[13.5px] font-bold" id="nm-next-sub">Evaluasi Mandiri</span>
+            </span>
+            <Icon name="lucide:arrow-right" class="h-4 w-4 shrink-0 transition group-hover:translate-x-0.5" />
+          </button>
         </nav>
       </div>
 
-      <aside class="space-y-4">
-        <div class="card-soft hidden p-5 no-print lg:sticky lg:top-24 lg:block">
-          <p class="text-sm font-bold text-heading" data-i18n="learn.materi">Isi materi</p>
-          <ol class="mt-3 space-y-2">
-            {lesson.sections.map((s, i) => (
-              <li>
-                <a href={"#bagian-" + (i + 1)} data-toc-link class="block text-[12.5px] font-medium leading-snug text-ink transition hover:text-raspberry">
-                  {i + 1}. <span data-en={s.hEn}>{s.h}</span>
-                </a>
+      <!-- ============ Sidebar kanan: video dan ringkasan ============ -->
+      <aside class="no-print min-w-0 space-y-4 lg:col-span-2 xl:col-span-1 xl:sticky xl:top-24 xl:self-start" aria-label="Video dan ringkasan modul">
+        <div class="card-soft overflow-hidden p-0">
+          <button type="button" class="relative block aspect-video w-full overflow-hidden bg-gradient-to-br from-plum via-raspberry to-rose" data-tab-go="video" aria-label="Buka tab video">
+            <img src="/img/img.webp" alt="" class="absolute inset-0 h-full w-full object-cover opacity-30" loading="lazy" />
+            <span class="absolute inset-0 grid place-items-center" aria-hidden="true">
+              <span class="grid h-12 w-12 place-items-center rounded-full bg-white/90 text-raspberry shadow-[var(--nm-shadow-lift)]">
+                <Icon name="lucide:play" class="h-5 w-5 translate-x-0.5" />
+              </span>
+            </span>
+          </button>
+          <div class="p-4">
+            <p class="text-[13.5px] font-extrabold text-heading" data-i18n="learn.videoH">Video Demonstrasi</p>
+            <p class="mt-1 text-[12.5px] leading-relaxed text-muted" data-en={lesson.descEn}>{lesson.desc}</p>
+          </div>
+        </div>
+
+        <div class="card-soft p-4">
+          <p class="text-[13.5px] font-extrabold text-heading" data-i18n="learn.ringkasan">Ringkasan Langkah</p>
+          <ol class="mt-3 space-y-2.5">
+            {lesson.takeaways.map((t, i) => (
+              <li class="flex gap-2.5 text-[13px] leading-relaxed text-ink/85">
+                <span class="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-blush/60 text-[10.5px] font-extrabold text-berry">{i + 1}</span>
+                <span data-en={lesson.takeawaysEn[i] ?? t}>{t}</span>
               </li>
             ))}
           </ol>
+          <button type="button" class="mt-4 inline-flex items-center gap-1.5 text-[12.5px] font-bold text-raspberry transition hover:gap-2.5" data-tab-go="materi" data-scroll-first>
+            <span data-i18n="learn.seeDetail">Lihat detail langkah</span>
+            <Icon name="lucide:arrow-right" class="h-3.5 w-3.5" />
+          </button>
         </div>
 
         <a href="/tools" class="block rounded-2xl bg-sagepale p-5 transition hover:-translate-y-0.5">
@@ -226,6 +536,7 @@ const faqSchema = {
             const active = link.getAttribute("href") === id;
             link.classList.toggle("text-raspberry", active);
             link.classList.toggle("font-bold", active);
+            link.parentElement?.classList.toggle("bg-blush/60", active);
           });
         });
       },
@@ -235,14 +546,44 @@ const faqSchema = {
   }
 </script>
 
-<script define:vars={{ lessonSlug: lesson.slug }}>
-  const KEY = "nm-learn-progress";
-  const btn = document.getElementById("nm-learn-toggle");
-  const label = document.getElementById("nm-learn-toggle-label");
+<script
+  define:vars={{
+    lessonSlug: lesson.slug,
+    chapters: chapterMeta,
+    themeTotal: themeSectionTotal,
+    lessonTotal: lesson.sections.length,
+    hasNext: Boolean(next),
+    nextSlug: next?.slug ?? "",
+    nextTitle: next?.title ?? "",
+    nextTitleEn: next?.titleEn ?? "",
+    noteKey: "nm-learn-note-" + lesson.slug,
+  }}
+>
+  const PROG_KEY = "nm-learn-progress";
+  const SEC_KEY = "nm-learn-sections";
+  const EVAL_KEY = "nm-learn-eval-" + lessonSlug;
 
-  function read(): string[] {
+  function currentLang() {
     try {
-      const raw = localStorage.getItem(KEY);
+      return localStorage.getItem("nm-lang") === "en" ? "en" : "id";
+    } catch {
+      return "id";
+    }
+  }
+
+  function dictGet(key, fb) {
+    try {
+      const d = JSON.parse(document.getElementById("nm-dict")?.textContent || "{}");
+      const v = d[currentLang()] && d[currentLang()][key];
+      return v || fb;
+    } catch {
+      return fb;
+    }
+  }
+
+  function readDone() {
+    try {
+      const raw = localStorage.getItem(PROG_KEY);
       if (!raw) return [];
       const v = JSON.parse(raw);
       return Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
@@ -251,45 +592,301 @@ const faqSchema = {
     }
   }
 
-  function write(arr: string[]) {
+  function writeDone(arr) {
     try {
-      localStorage.setItem(KEY, JSON.stringify(arr));
+      localStorage.setItem(PROG_KEY, JSON.stringify(arr));
     } catch {
       /* abaikan */
     }
   }
 
-  function render() {
-    const arr = read();
-    const done = arr.includes(lessonSlug);
-    if (btn) {
-      btn.setAttribute("aria-pressed", done ? "true" : "false");
-      btn.classList.toggle("bg-sagesolid", done);
-      btn.classList.toggle("border-sage", done);
-      btn.classList.toggle("text-white", done);
-      btn.classList.toggle("bg-surface", !done);
-      btn.classList.toggle("border-line", !done);
-      btn.classList.toggle("text-ink", !done);
-    }
-    if (label) {
-      const dictEl = document.getElementById("nm-dict");
-      let t: Record<string, string> = {};
-      try {
-        t = JSON.parse(dictEl?.textContent || "{}")["id"] || {};
-      } catch {
-        t = {};
+  function readSections() {
+    try {
+      const raw = localStorage.getItem(SEC_KEY);
+      if (!raw) return {};
+      const v = JSON.parse(raw);
+      const out = {};
+      if (v && typeof v === "object" && !Array.isArray(v)) {
+        Object.keys(v).forEach((k) => {
+          if (Array.isArray(v[k])) out[k] = v[k].filter((x) => typeof x === "number");
+        });
       }
-      label.textContent = done ? t["learn.markUndo"] ?? "Batalkan selesai" : t["learn.markDone"] ?? "Tandai sebagai selesai";
+      return out;
+    } catch {
+      return {};
     }
   }
 
-  btn?.addEventListener("click", () => {
-    const arr = read();
-    const i = arr.indexOf(lessonSlug);
-    if (i >= 0) arr.splice(i, 1);
-    else arr.push(lessonSlug);
-    write(arr);
-    render();
+  function writeSections(obj) {
+    try {
+      localStorage.setItem(SEC_KEY, JSON.stringify(obj));
+    } catch {
+      /* abaikan */
+    }
+  }
+
+  // Modul yang sudah ditandai selesai sebelum ada sistem bagian.
+  (function migrate() {
+    const done = readDone();
+    if (!done.length) return;
+    const secs = readSections();
+    let changed = false;
+    done.forEach((s) => {
+      const c = chapters.find((x) => x.slug === s);
+      if (c && !secs[s]) {
+        const arr = [];
+        for (let i = 0; i < c.total; i++) arr.push(i);
+        secs[s] = arr;
+        changed = true;
+      }
+    });
+    if (changed) writeSections(secs);
+  })();
+
+  function syncProgress(secs) {
+    const cur = new Set(chapters.map((c) => c.slug));
+    const rest = readDone().filter((s) => !cur.has(s));
+    const mine = chapters
+      .filter((c) => c.total > 0 && (secs[c.slug] || []).length >= c.total)
+      .map((c) => c.slug);
+    writeDone(rest.concat(mine));
+  }
+
+  function setOn(el, on) {
+    if (el) el.setAttribute("data-on", on ? "true" : "false");
+  }
+
+  function apply() {
+    const secs = readSections();
+
+    document.querySelectorAll("[data-section]").forEach((el) => {
+      const parts = (el.getAttribute("data-section") || "").split(":");
+      const on = (secs[parts[0]] || []).indexOf(Number(parts[1])) >= 0;
+      setOn(el, on);
+      el.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+
+    let themeDone = 0;
+    chapters.forEach((c) => {
+      const n = Math.min((secs[c.slug] || []).length, c.total);
+      const pct = c.total === 0 ? 0 : Math.round((n / c.total) * 100);
+      document.querySelectorAll(`[data-chapter-pct="${c.slug}"]`).forEach((el) => {
+        el.textContent = pct + "%";
+      });
+      const all = c.total > 0 && n >= c.total;
+      document.querySelectorAll(`[data-chapter-check="${c.slug}"]`).forEach((el) => setOn(el, all));
+      themeDone += n;
+    });
+
+    const themePct = themeTotal === 0 ? 0 : Math.round((themeDone / themeTotal) * 100);
+    const tp = document.getElementById("nm-theme-pct");
+    if (tp) tp.textContent = themePct + "%";
+    const tb = document.getElementById("nm-theme-bar");
+    if (tb) tb.style.width = themePct + "%";
+    const tpn = document.getElementById("nm-theme-parts");
+    if (tpn) tpn.textContent = String(themeDone);
+
+    const mine = Math.min((secs[lessonSlug] || []).length, lessonTotal);
+    const pd = document.getElementById("nm-parts-done");
+    if (pd) pd.textContent = String(mine);
+
+    const allMine = lessonTotal > 0 && mine >= lessonTotal;
+    const btn = document.getElementById("nm-learn-toggle");
+    const label = document.getElementById("nm-learn-toggle-label");
+    if (btn) {
+      btn.setAttribute("aria-pressed", allMine ? "true" : "false");
+      btn.classList.toggle("bg-sagesolid", allMine);
+      btn.classList.toggle("border-sage", allMine);
+      btn.classList.toggle("text-white", allMine);
+      btn.classList.toggle("bg-surface", !allMine);
+      btn.classList.toggle("border-line", !allMine);
+      btn.classList.toggle("text-ink", !allMine);
+      const ic = btn.querySelector("svg");
+      if (ic) ic.classList.toggle("text-white", allMine);
+    }
+    if (label) {
+      label.textContent = allMine
+        ? dictGet("learn.markUndo", "Batalkan selesai")
+        : dictGet("learn.markDone", "Tandai sebagai selesai");
+    }
+  }
+
+  document.querySelectorAll("[data-section]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const parts = (btn.getAttribute("data-section") || "").split(":");
+      const secs = readSections();
+      const arr = (secs[parts[0]] || []).slice();
+      const idx = Number(parts[1]);
+      const pos = arr.indexOf(idx);
+      if (pos >= 0) arr.splice(pos, 1);
+      else arr.push(idx);
+      secs[parts[0]] = arr;
+      writeSections(secs);
+      syncProgress(secs);
+      apply();
+    });
   });
-  render();
+
+  const toggleBtn = document.getElementById("nm-learn-toggle");
+  toggleBtn?.addEventListener("click", () => {
+    const secs = readSections();
+    const cur = secs[lessonSlug] || [];
+    if (cur.length >= lessonTotal) {
+      secs[lessonSlug] = [];
+    } else {
+      const all = [];
+      for (let i = 0; i < lessonTotal; i++) all.push(i);
+      secs[lessonSlug] = all;
+    }
+    writeSections(secs);
+    syncProgress(secs);
+    apply();
+  });
+
+  // ---- Tab ----
+  const tabBtns = Array.from(document.querySelectorAll(".nm-tab[data-tab]"));
+  let currentTab = "materi";
+
+  function renderNext() {
+    const label = document.getElementById("nm-next-label");
+    const sub = document.getElementById("nm-next-sub");
+    if (!label || !sub) return;
+    if (currentTab !== "evaluasi") {
+      nextAction = "eval";
+      label.textContent = dictGet("learn.nextEval", "Lanjut ke Evaluasi");
+      sub.textContent = dictGet("learn.evalH", "Evaluasi Mandiri");
+    } else if (hasNext) {
+      nextAction = "next";
+      label.textContent = dictGet("learn.nextModul", "Modul berikutnya");
+      sub.textContent = currentLang() === "en" && nextTitleEn ? nextTitleEn : nextTitle;
+    } else {
+      nextAction = "list";
+      label.textContent = dictGet("learn.backList", "Kembali ke daftar");
+      sub.textContent = dictGet("learn.title", "Belajar");
+    }
+  }
+
+  let nextAction = "eval";
+
+  function activateTab(name, opts) {
+    currentTab = name;
+    tabBtns.forEach((b) => {
+      const t = b.getAttribute("data-tab");
+      b.setAttribute("aria-selected", t === name ? "true" : "false");
+      const p = document.getElementById("tp-" + t);
+      if (p) p.hidden = t !== name;
+    });
+    renderNext();
+    if (opts && opts.scrollTo) {
+      const el = document.getElementById("nm-tabs");
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  tabBtns.forEach((b) => {
+    b.addEventListener("click", () => activateTab(b.getAttribute("data-tab") || "materi"));
+  });
+
+  document.querySelectorAll("[data-tab-go]").forEach((el) => {
+    el.addEventListener("click", () => {
+      activateTab(el.getAttribute("data-tab-go") || "materi");
+      if (el.hasAttribute("data-scroll-first")) {
+        const first = document.getElementById("bagian-1");
+        if (first) first.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        const tabs = document.getElementById("nm-tabs");
+        if (tabs) tabs.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-toc-link]").forEach((a) => {
+    a.addEventListener("click", () => {
+      if (currentTab !== "materi") activateTab("materi");
+    });
+  });
+
+  window.addEventListener("hashchange", () => {
+    if (location.hash) activateTab("materi");
+  });
+  if (location.hash) {
+    try {
+      if (document.querySelector(location.hash)) activateTab("materi");
+    } catch {
+      /* abaikan */
+    }
+  }
+
+  const nextBtn = document.getElementById("nm-next-btn");
+  nextBtn?.addEventListener("click", () => {
+    if (nextAction === "eval") activateTab("evaluasi", { scrollTo: true });
+    else if (nextAction === "next") window.location.href = "/learn/" + nextSlug;
+    else window.location.href = "/learn";
+  });
+
+  // ---- Catatan ----
+  const noteEl = document.getElementById("nm-note") as HTMLTextAreaElement | null;
+  if (noteEl) {
+    try {
+      noteEl.value = localStorage.getItem(noteKey) || "";
+    } catch {
+      /* abaikan */
+    }
+    const countEl = document.getElementById("nm-note-count");
+    const updateCount = () => {
+      if (countEl) countEl.textContent = String(noteEl.value.length);
+    };
+    updateCount();
+    let timer = 0;
+    noteEl.addEventListener("input", () => {
+      updateCount();
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        try {
+          localStorage.setItem(noteKey, noteEl.value);
+        } catch {
+          /* abaikan */
+        }
+      }, 350);
+    });
+  }
+
+  // ---- Evaluasi mandiri ----
+  function readEval() {
+    try {
+      const v = JSON.parse(localStorage.getItem(EVAL_KEY) || "[]");
+      return Array.isArray(v) ? v.filter((x) => typeof x === "number") : [];
+    } catch {
+      return [];
+    }
+  }
+  const evalInputs = Array.from(document.querySelectorAll<HTMLInputElement>("[data-eval]"));
+  const savedEval = readEval();
+  evalInputs.forEach((inp) => {
+    const idx = Number(inp.getAttribute("data-eval"));
+    inp.checked = savedEval.indexOf(idx) >= 0;
+    inp.addEventListener("change", () => {
+      const arr = readEval();
+      const pos = arr.indexOf(idx);
+      if (inp.checked && pos < 0) arr.push(idx);
+      if (!inp.checked && pos >= 0) arr.splice(pos, 1);
+      try {
+        localStorage.setItem(EVAL_KEY, JSON.stringify(arr));
+      } catch {
+        /* abaikan */
+      }
+    });
+  });
+
+  // ---- Navigasi kelas di mobile ----
+  const courseNav = document.getElementById("nm-course-nav") as HTMLDetailsElement | null;
+  if (courseNav && window.innerWidth < 1024) courseNav.open = false;
+
+  window.addEventListener("nm-lang", () => {
+    apply();
+    renderNext();
+  });
+
+  apply();
+  renderNext();
 </script>

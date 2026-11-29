@@ -539,6 +539,95 @@ details.faq-nm p {
   }
 }
 
+/* ---- LMS lesson layout ---- */
+.learn-details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.learn-details > summary::-webkit-details-marker {
+  display: none;
+}
+.learn-details > summary::marker {
+  content: "";
+}
+.learn-chev {
+  transition: transform 0.25s ease;
+}
+.learn-details[open] > summary .learn-chev {
+  transform: rotate(180deg);
+}
+
+.nm-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--nm-muted);
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+.nm-tab:hover {
+  color: var(--nm-raspberry);
+}
+.nm-tab[aria-selected="true"] {
+  color: var(--nm-heading);
+}
+.nm-tab-dot {
+  display: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--nm-raspberry);
+}
+.nm-tab[aria-selected="true"] .nm-tab-dot {
+  display: block;
+}
+.nm-tab::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: -1px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--nm-raspberry);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.nm-tab[aria-selected="true"]::after {
+  transform: scaleX(1);
+}
+
+.nm-check {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 2px solid var(--nm-line-strong);
+  background: var(--nm-surface);
+  color: transparent;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.15s ease;
+}
+.nm-check:hover {
+  border-color: var(--nm-sage);
+  transform: scale(1.08);
+}
+.nm-check[data-on="true"] {
+  background: var(--nm-sage-solid);
+  border-color: var(--nm-sage-solid);
+  color: #fff;
+}
+
 @media print {
   header,
   footer,
