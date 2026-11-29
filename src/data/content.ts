@@ -84,7 +84,7 @@ export const articles: Article[] = [
     excerpt: "Nutrisi yang tepat sangat penting untuk perkembangan janin dan kesehatan ibu.",
     minutes: 5,
     image: "/img/img.webp",
-    alt: "Ibu hamil membaca panduan nutrisi trimester 2",
+    alt: "Ibu hamil membaca materi nutrisi trimester 2",
   },
   {
     slug: "menghadapi-kontraksi",

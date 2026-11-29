@@ -35,7 +35,7 @@ export const topics: Topic[] = [
     slug: "persalinan",
     title: "Persalinan",
     titleEn: "Childbirth",
-    desc: "Panduan persiapan, proses persalinan, dan tips pemulihan.",
+    desc: "Persiapan, proses persalinan, dan tips pemulihan.",
     descEn: "Birth preparation, the birth process, and recovery tips.",
     icon: "lucide:baby",
     tint: "bg-blush/30 text-berry",
@@ -86,7 +86,7 @@ export const topics: Topic[] = [
     tint: "bg-blush/40 text-raspberry",
     links: [
       { t: "Siklus haid dan masa subur", en: "Cycle and fertile window", href: "/artikel/siklus-haid-dan-masa-subur" },
-      { t: "Panduan lengkap", en: "Full guide", href: "/reproduksi-kb" },
+      { t: "Semua modul", en: "All modules", href: "/reproduksi-kb" },
       { t: "Siap hamil", en: "Planning pregnancy", href: "/kehamilan" },
       { t: "Pilihan KB ringkas", en: "Contraceptive options", href: "/reproduksi-kb#pilihan-kb" },
     ],
@@ -101,7 +101,7 @@ export const topics: Topic[] = [
     tint: "bg-blush/30 text-berry",
     links: [
       { t: "Pilihan KB ringkas", en: "Contraceptive options", href: "/reproduksi-kb#pilihan-kb" },
-      { t: "Panduan lengkap", en: "Full guide", href: "/reproduksi-kb" },
+      { t: "Semua modul", en: "All modules", href: "/reproduksi-kb" },
       { t: "Setelah melahirkan", en: "After birth", href: "/nifas" },
     ],
   },

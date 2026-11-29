@@ -35,7 +35,7 @@ export const fullArticles: FullArticle[] = [
     date: "20 September 2026",
     dateISO: "2026-09-20",
     image: "/img/img.webp",
-    alt: "Ibu hamil membaca panduan nutrisi trimester 2",
+    alt: "Ibu hamil membaca materi nutrisi trimester 2",
     takeaways: [
       "Tambah 300 kalori per hari dengan protein hewani tiap makan.",
       "Minum tablet tambah darah dengan jus jeruk, bukan teh.",

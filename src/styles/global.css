@@ -108,6 +108,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 112px;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -369,6 +370,27 @@ details.faq-nm p {
     box-shadow 0.45s ease,
     height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   border: 1px solid transparent;
+}
+
+#nm-header nav.no-scrollbar a {
+  position: relative;
+}
+#nm-header nav.no-scrollbar a::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 5px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--nm-raspberry);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+#nm-header nav.no-scrollbar a:hover::after,
+#nm-header nav.no-scrollbar a[aria-current="page"]::after {
+  transform: scaleX(1);
 }
 
 #nm-header.is-scrolled {

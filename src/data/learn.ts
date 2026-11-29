@@ -1342,20 +1342,17 @@ export const learnThemes: LearnTheme[] = [
   },
 ];
 
+export const learnLessons: LearnLesson[] = learnThemes.flatMap((t) => t.lessons);
+
 export function getLearnTheme(slug: string): LearnTheme | undefined {
   return learnThemes.find((t) => t.slug === slug);
 }
 
 export function getLearnLesson(slug: string): LearnLesson | undefined {
-  for (const theme of learnThemes) {
-    const lesson = theme.lessons.find((l) => l.slug === slug);
-    if (lesson) return lesson;
-  }
-  return undefined;
+  return learnLessons.find((l) => l.slug === slug);
 }
 
 export function getLearnLessons(): LearnLesson[] {
-  return learnThemes.flatMap((t) => t.lessons);
+  return learnLessons;
 }
 
-export const learnLessons: LearnLesson[] = learnThemes.flatMap((t) => t.lessons);

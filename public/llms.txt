@@ -8,15 +8,28 @@
 - Semua Artikel: https://nurturamom.com/artikel
 - RSS Artikel: https://nurturamom.com/rss.xml
 
-## Panduan per tahap
+## Belajar (LMS)
 
-- Trimester 1 (0-12 minggu): https://nurturamom.com/panduan/trimester-1
-- Trimester 2 (13-27 minggu): https://nurturamom.com/panduan/trimester-2
-- Trimester 3 (28-40 minggu): https://nurturamom.com/panduan/trimester-3
-- Persiapan Persalinan: https://nurturamom.com/panduan/persiapan-persalinan
-- Masa Nifas (0-42 hari): https://nurturamom.com/panduan/nifas
-- Bayi Baru Lahir (0-28 hari): https://nurturamom.com/panduan/bayi-baru-lahir
-- Anak (0-5 tahun): https://nurturamom.com/panduan/anak
+- Daftar semua modul belajar: https://nurturamom.com/learn
+- Kelas oksitosin: https://nurturamom.com/learn/kelas-oksitosin
+- Siklus haid, ovulasi, dan masa subur: https://nurturamom.com/learn/siklus-haid-masa-subur
+- Menyiapkan diri untuk hamil: https://nurturamom.com/learn/kesuburan-mengelola
+- Jadwal dan cara membaca USG: https://nurturamom.com/learn/jadwal-usg-kehamilan
+- Pertumbuhan janin: https://nurturamom.com/learn/tumbuh-janin
+- Kebutuhan gizi harian ibu hamil: https://nurturamom.com/learn/kebutuhan-gizi-harian
+- Mual trimester 1 dan anemia: https://nurturamom.com/learn/mual-anemia
+- Jadwal kontrol ANC: https://nurturamom.com/learn/anc-jadwal-kontrol
+- Tanda bahaya kehamilan: https://nurturamom.com/learn/tanda-bahaya
+- Persiapan tas persalinan: https://nurturamom.com/learn/persiapan-tas
+- Teknik mengejan yang aman: https://nurturamom.com/learn/teknik-mengejan
+- Nifas 42 hari: https://nurturamom.com/learn/nifas-42-hari
+- ASI dan menyusui lancar: https://nurturamom.com/learn/menyusui-asi-lancar
+- Perawatan tali pusat: https://nurturamom.com/learn/tali-pusat
+- IMD, ASI, dan imunisasi awal: https://nurturamom.com/learn/kebutuhan-bayi
+- MPASI pertama 6 bulan: https://nurturamom.com/learn/mpasi-6-bulan
+- Imunisasi anak: https://nurturamom.com/learn/imunisasi-anak
+- KB pasca salin: https://nurturamom.com/learn/kb-pasca-salin
+- Kontrasepsi aman untuk ibu hamil: https://nurturamom.com/learn/kontrasepsi-aman
 
 ## Topik kesehatan
 
