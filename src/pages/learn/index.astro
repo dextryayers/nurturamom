@@ -18,6 +18,8 @@ const totalLessons = allLessons.length;
 >
   <!-- ================= HERO ================= -->
   <section class="nm-learn-hero container-nm pt-8 pb-2" data-reveal>
+    <div class="nm-learn-hero-orb nm-learn-hero-orb--a" data-parallax="-16" aria-hidden="true"></div>
+    <div class="nm-learn-hero-orb nm-learn-hero-orb--b" data-parallax="12" aria-hidden="true"></div>
     <nav class="nm-learn-crumb" aria-label="Breadcrumb">
       <a href="/" class="hover:text-raspberry" data-i18n="kal.bc">Beranda</a>
       <Icon name="lucide:chevron-right" class="nm-learn-crumb-sep" aria-hidden="true" />
@@ -39,15 +41,15 @@ const totalLessons = allLessons.length;
 
         <div class="nm-learn-cta">
           {firstLesson && (
-            <a href={"/learn/" + firstLesson.slug} class="btn-sage">
+            <a id="nm-learn-resume" href={"/learn/" + firstLesson.slug} class="btn-sage">
               <Icon name="lucide:play" class="h-4 w-4" aria-hidden="true" />
-              <span data-en="Start first lesson">Mulai modul pertama</span>
+              <span id="nm-learn-resume-label" data-en="Start learning">Mulai Belajar</span>
             </a>
           )}
-          <a href="/kalender-kehamilan" class="btn-outline">
-            <Icon name="lucide:calendar-heart" class="h-4 w-4" aria-hidden="true" />
-            <span data-i18n="topics.more">Mulai dari kalender</span>
-          </a>
+          <p class="nm-learn-cta-note">
+            <Icon name="lucide:sparkles" class="h-3.5 w-3.5 text-raspberry" aria-hidden="true" />
+            <span data-en="One course, all lessons in one place">Satu kursus, semua modul dalam satu tempat</span>
+          </p>
         </div>
       </div>
 
@@ -209,14 +211,14 @@ const totalLessons = allLessons.length;
   const totalEl = document.getElementById("nm-learn-total-count");
   const pctEl = document.getElementById("nm-learn-pct");
 
-  let DICT: Record<string, Record<string, string>> = {};
+  let DICT = {};
   try {
     DICT = JSON.parse(document.getElementById("nm-dict")?.textContent || "{}");
   } catch {
     DICT = {};
   }
 
-  function readLang(arg?: string): string {
+  function readLang(arg) {
     if (arg === "en" || arg === "id") return arg;
     try {
       return localStorage.getItem("nm-lang") === "en" ? "en" : "id";
@@ -225,12 +227,12 @@ const totalLessons = allLessons.length;
     }
   }
 
-  function tr(key: string, lang: string, fallback: string): string {
+  function tr(key, lang, fallback) {
     const v = DICT[lang] && DICT[lang][key];
     return v || fallback;
   }
 
-  function readDone(): string[] {
+  function readDone() {
     try {
       const raw = localStorage.getItem(KEY);
       if (!raw) return [];
@@ -241,7 +243,7 @@ const totalLessons = allLessons.length;
     }
   }
 
-  function apply(langArg?: string) {
+  function apply(langArg) {
     const lang = readLang(typeof langArg === "string" ? langArg : undefined);
     const startLabel = tr("learn.start", lang, lang === "en" ? "Start lesson" : "Mulai modul");
     const doneLabel = tr("learn.done", lang, lang === "en" ? "Done" : "Selesai");
@@ -258,26 +260,43 @@ const totalLessons = allLessons.length;
     if (totalEl) totalEl.textContent = String(total);
     if (pctEl) pctEl.textContent = pct + "%";
 
+    // Single "Start/Resume" entry for the whole LMS.
+    const resume = document.getElementById("nm-learn-resume");
+    const resumeLabel = document.getElementById("nm-learn-resume-label");
+    if (resume && lessons.length > 0) {
+      const next = lessons.find((l) => !doneSet.has(l.slug)) || lessons[0];
+      resume.href = "/learn/" + next.slug;
+      if (resumeLabel) {
+        if (doneCount === 0) {
+          resumeLabel.textContent = lang === "en" ? "Start learning" : "Mulai Belajar";
+        } else if (doneCount >= total) {
+          resumeLabel.textContent = lang === "en" ? "Review lessons" : "Tinjau kembali";
+        } else {
+          resumeLabel.textContent = lang === "en" ? "Continue learning" : "Lanjutkan Belajar";
+        }
+      }
+    }
+
     document.querySelectorAll("[data-learn-theme]").forEach((themeEl) => {
       const themeSlug = themeEl.getAttribute("data-learn-theme");
       const theme = themes.find((t) => t.slug === themeSlug);
       if (!theme) return;
       const themeDone = theme.lessons.filter((l) => doneSet.has(l.slug)).length;
       const themePct = theme.lessons.length === 0 ? 0 : Math.round((themeDone / theme.lessons.length) * 100);
-      const themeBar = themeEl.querySelector<HTMLElement>("[data-learn-bar]");
+      const themeBar = themeEl.querySelector("[data-learn-bar]");
       if (themeBar) themeBar.style.width = themePct + "%";
-      const themeDoneEl = themeEl.querySelector<HTMLElement>("[data-learn-theme-done]");
+      const themeDoneEl = themeEl.querySelector("[data-learn-theme-done]");
       if (themeDoneEl) themeDoneEl.textContent = String(themeDone);
-      const themePctEl = themeEl.querySelector<HTMLElement>("[data-learn-theme-pct]");
+      const themePctEl = themeEl.querySelector("[data-learn-theme-pct]");
       if (themePctEl) themePctEl.textContent = themePct + "%";
       theme.lessons.forEach((l) => {
-        const row = themeEl.querySelector<HTMLElement>(`[data-learn-lesson="${l.slug}"]`);
+        const row = themeEl.querySelector(`[data-learn-lesson="${l.slug}"]`);
         if (!row) return;
         const isDone = doneSet.has(l.slug);
         row.classList.toggle("is-done", isDone);
         row.querySelectorAll(".lesson-ic-id").forEach((ic) => ic.classList.toggle("hidden", isDone));
         row.querySelectorAll(".lesson-ic-done").forEach((ic) => ic.classList.toggle("hidden", !isDone));
-        const state = row.querySelector<HTMLElement>("[data-learn-row-state]");
+        const state = row.querySelector("[data-learn-row-state]");
         if (state) {
           state.textContent = isDone ? doneLabel : startLabel;
           state.classList.toggle("is-done", isDone);
@@ -287,7 +306,7 @@ const totalLessons = allLessons.length;
   }
 
   apply();
-  window.addEventListener("nm-lang", (e) => apply((e as CustomEvent).detail));
+  window.addEventListener("nm-lang", (e) => apply(e.detail));
   window.addEventListener("pageshow", () => apply());
   window.addEventListener("storage", (e) => {
     if (e.key === KEY || e.key === "nm-lang") apply();
@@ -296,7 +315,34 @@ const totalLessons = allLessons.length;
 
 <style>
   /* ---------- hero ---------- */
+  .nm-learn-hero {
+    position: relative;
+    overflow: clip;
+  }
+  .nm-learn-hero-orb {
+    position: absolute;
+    border-radius: 999px;
+    pointer-events: none;
+    filter: blur(2px);
+    z-index: 0;
+  }
+  .nm-learn-hero-orb--a {
+    top: -10px;
+    right: 6%;
+    width: 220px;
+    height: 220px;
+    background: radial-gradient(circle at 30% 30%, rgba(248, 215, 220, 0.85), rgba(248, 215, 220, 0));
+  }
+  .nm-learn-hero-orb--b {
+    bottom: 10px;
+    left: -30px;
+    width: 180px;
+    height: 180px;
+    background: radial-gradient(circle at 30% 30%, rgba(202, 221, 210, 0.8), rgba(202, 221, 210, 0));
+  }
   .nm-learn-hero-grid {
+    position: relative;
+    z-index: 1;
     display: grid;
     gap: 1.5rem;
     margin-top: 1.75rem;
@@ -367,8 +413,17 @@ const totalLessons = allLessons.length;
   .nm-learn-cta {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    align-items: center;
+    gap: 0.85rem 1.1rem;
     margin-top: 1.5rem;
+  }
+  .nm-learn-cta-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--nm-muted);
   }
 
   /* stats */
