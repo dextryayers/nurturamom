@@ -812,3 +812,143 @@ details.faq-nm p {
   background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--nm-raspberry) 45%, transparent), transparent);
   opacity: 0.7;
 }
+
+
+/* ============ PREMIUM ELEGANCE LAYER (site-wide) ============ */
+
+/* Motion tokens: satu kurva halus, empat durasi konsisten. */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-1: 150ms;
+  --dur-2: 260ms;
+  --dur-3: 420ms;
+  --dur-4: 700ms;
+  --nm-edge-light: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+.dark { --nm-edge-light: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+
+/* Ambient premium mesh: gradien lembut tetap (efek parallax statis, hemat energi),
+   memakai token warna yang sama supaya light/dark konsisten. */
+body {
+  background:
+    radial-gradient(52rem 52rem at -6% -8%, color-mix(in oklab, var(--nm-blush) 26%, transparent), transparent 58%),
+    radial-gradient(48rem 48rem at 106% 6%, color-mix(in oklab, var(--nm-sage-pale) 42%, transparent), transparent 58%),
+    radial-gradient(42rem 42rem at 50% 116%, color-mix(in oklab, var(--nm-cream) 70%, transparent), transparent 58%),
+    var(--nm-paper);
+  background-attachment: fixed, fixed, fixed, fixed;
+  overflow-x: clip;
+}
+img, svg, video { max-width: 100%; }
+
+/* Tipografi halus, anti-slop: seimbang dan rapi. */
+h1, h2, h3, h4, .nm-heading { text-wrap: balance; }
+p, li, dd { text-wrap: pretty; }
+::selection { background: color-mix(in oklab, var(--nm-rose) 35%, transparent); color: var(--nm-heading); }
+
+/* Fokus keyboard yang jelas dan konsisten. */
+a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible,
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2px solid var(--nm-raspberry);
+  outline-offset: 2px;
+}
+
+/* Kartu: transisi mulus + opsional lift. */
+.card-soft:not([data-reveal]) {
+  transition:
+    transform var(--dur-2) var(--ease-out),
+    box-shadow var(--dur-2) var(--ease-out),
+    border-color var(--dur-2) var(--ease-out),
+    background-color var(--dur-2) ease;
+}
+.card-hover { cursor: pointer; }
+.card-hover:hover, .hover-lift:hover { transform: translateY(-4px); box-shadow: var(--nm-shadow-lift); }
+.card-hover:not([data-reveal]):hover, .hover-lift:not([data-reveal]):hover { border-color: color-mix(in oklab, var(--nm-rose) 35%, var(--nm-line)); }
+
+/* Kartu kaca premium. */
+.card-glass {
+  background: color-mix(in oklab, var(--nm-surface) 72%, transparent);
+  backdrop-filter: blur(16px) saturate(1.15);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  border: 1px solid color-mix(in oklab, var(--nm-line) 80%, transparent);
+  border-radius: 20px;
+  box-shadow: var(--nm-shadow), var(--nm-edge-light);
+}
+
+/* Kartu premium: highlight atas + shadow berlapis + hairline gradient. */
+.card-premium {
+  position: relative;
+  border-radius: 22px;
+  background: var(--nm-surface);
+  border: 1px solid var(--nm-line);
+  box-shadow: var(--nm-shadow-lift), var(--nm-edge-light);
+}
+.card-premium::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--nm-rose) 45%, transparent), transparent);
+}
+
+/* Tombol premium: spring + inner light + glow. */
+.btn-sage {
+  box-shadow: 0 6px 18px color-mix(in oklab, var(--nm-sage-solid) 28%, transparent), var(--nm-edge-light);
+  transition: background var(--dur-2) ease, transform var(--dur-1) var(--ease-spring), box-shadow var(--dur-2) var(--ease-out);
+}
+.btn-sage:hover { transform: translateY(-1px); box-shadow: 0 10px 26px color-mix(in oklab, var(--nm-sage-solid) 36%, transparent), var(--nm-edge-light); }
+.btn-outline { transition: border-color var(--dur-2) ease, background-color var(--dur-2) ease, transform var(--dur-1) var(--ease-spring); }
+.btn-outline:hover { transform: translateY(-1px); }
+.chip-nm { transition: border-color var(--dur-2) ease, background-color var(--dur-2) ease, color var(--dur-2) ease, transform var(--dur-1) var(--ease-spring); }
+
+/* Teks gradien halus. */
+.nm-gradient-text {
+  background: linear-gradient(120deg, var(--nm-plum), var(--nm-raspberry) 55%, var(--nm-rose));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Bagian dengan latar mesh + hairline atas. */
+.nm-mesh {
+  background-image:
+    radial-gradient(38rem 38rem at 8% -4%, color-mix(in oklab, var(--nm-blush) 30%, transparent), transparent 60%),
+    radial-gradient(34rem 34rem at 96% 4%, color-mix(in oklab, var(--nm-sage-pale) 45%, transparent), transparent 60%);
+}
+.nm-hairline-top { position: relative; border-top: 0; }
+.nm-hairline-top::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--nm-line-strong), transparent);
+}
+
+/* Stagger reveal untuk kontainer [data-reveal].nm-stagger. */
+[data-reveal].nm-stagger > * {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out);
+}
+[data-reveal].nm-stagger.is-visible > * { opacity: 1; transform: none; }
+[data-reveal].nm-stagger.is-visible > *:nth-child(1) { transition-delay: 0.02s; }
+[data-reveal].nm-stagger.is-visible > *:nth-child(2) { transition-delay: 0.08s; }
+[data-reveal].nm-stagger.is-visible > *:nth-child(3) { transition-delay: 0.14s; }
+[data-reveal].nm-stagger.is-visible > *:nth-child(4) { transition-delay: 0.2s; }
+[data-reveal].nm-stagger.is-visible > *:nth-child(5) { transition-delay: 0.26s; }
+[data-reveal].nm-stagger.is-visible > *:nth-child(6) { transition-delay: 0.32s; }
+[data-reveal].nm-stagger.is-visible > *:nth-child(7) { transition-delay: 0.38s; }
+[data-reveal].nm-stagger.is-visible > *:nth-child(8) { transition-delay: 0.44s; }
+
+/* Ekstra skeleton shimmer (anti layout-shift). */
+.nm-skeleton { background: linear-gradient(100deg, var(--nm-cream) 30%, var(--nm-surface) 50%, var(--nm-cream) 70%); background-size: 200% 100%; animation: nm-shimmer 1.2s ease infinite; }
+@keyframes nm-shimmer { to { background-position: -200% 0; } }
+
+/* Aksesibilitas: hormati preferensi gerak. */
+@media (prefers-reduced-motion: reduce) {
+  body { background-attachment: scroll, scroll, scroll, scroll; }
+  [data-reveal].nm-stagger > *, [data-reveal].nm-stagger.is-visible > * { opacity: 1 !important; transform: none !important; transition: none !important; transition-delay: 0s !important; }
+  .nm-skeleton { animation: none; }
+}
