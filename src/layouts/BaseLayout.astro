@@ -339,18 +339,78 @@ const siteSchema = {
       applyNmLang(savedLang);
     </script>
     <script>
-      // Parallax engine: transform-only, batched in one rAF, disabled for reduced motion.
+      // Parallax engine v2 (total): every page.
+      // - Works on explicit [data-parallax="speed"] layers.
+      // - Auto-applies gentle parallax to safe content (headings, images, decorative accents).
+      // - Uses standalone CSS `translate`, composes with `transform` (reveal/hover/utilities).
+      // - Skips sticky/fixed elements and anything inside them; no scroll-jacking.
+      // - Batched read/write in one rAF; offscreen pause; reduced-motion disables everything.
       (() => {
         const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-        const items = [];
-        document.querySelectorAll("[data-parallax]").forEach((el) => {
-          const speed = parseFloat(el.getAttribute("data-parallax"));
-          if (speed) items.push({ el, speed });
-        });
-        if (items.length === 0) return;
+        const AUTO_SELECTOR = [
+          "main h1", "main h2", "main h3",
+          "main img", "main picture", "main figure",
+          ".nm-card-accent", "main .nm-parallax",
+        ].join(", ");
+        const AUTO_SPEED = -10;
 
+        const items = [];
+        const seen = new Set();
+        const map = new Map();
         let vh = window.innerHeight;
         let frame = 0;
+
+        const insideUnsafe = (el) => {
+          if (el.closest("[data-parallax], .nm-parallax-bg, header, aside")) return true;
+          let p = el.parentElement;
+          while (p) {
+            const ps = window.getComputedStyle(p).position;
+            if (ps === "sticky" || ps === "fixed") return true;
+            if (p.classList.contains("nm-parallax-bg")) return true;
+            p = p.parentElement;
+          }
+          return false;
+        };
+
+        const add = (el, speed) => {
+          if (!el || !speed || seen.has(el)) return;
+          seen.add(el);
+          const it = { el, speed, visible: true, base: 0, h: 0 };
+          items.push(it);
+          map.set(el, it);
+        };
+
+        // Eksplisit.
+        document.querySelectorAll("[data-parallax]").forEach((el) => add(el, parseFloat(el.getAttribute("data-parallax"))));
+
+        // Otomatis total-parallax pada elemen aman.
+        document.querySelectorAll(AUTO_SELECTOR).forEach((el) => {
+          if (el.hasAttribute("data-parallax")) return;
+          if (el.closest("[data-parallax]")) return;
+          const pos = window.getComputedStyle(el).position;
+          if (pos === "sticky" || pos === "fixed") return;
+          if (insideUnsafe(el)) return;
+          // jangan target elemen yang sama dengan header/nav/aside
+          if (el.closest("header, aside")) return;
+          add(el, parseFloat(el.getAttribute("data-parallax-auto")) || AUTO_SPEED);
+        });
+
+        if (items.length === 0) return;
+
+        const io =
+          "IntersectionObserver" in window
+            ? new IntersectionObserver(
+                (entries) => {
+                  entries.forEach((e) => {
+                    const it = map.get(e.target);
+                    if (it) it.visible = e.isIntersecting;
+                  });
+                  request();
+                },
+                { rootMargin: "200px 0px" }
+              )
+            : null;
+        items.forEach((i) => io && io.observe(i.el));
 
         const paint = () => {
           frame = 0;
@@ -358,8 +418,9 @@ const siteSchema = {
             items.forEach((i) => i.el.style.removeProperty("--nm-px"));
             return;
           }
+          const active = items.filter((i) => i.visible);
           // Measure pass first, write pass second, so reads never see our own writes.
-          const measured = items.map((i) => {
+          const measured = active.map((i) => {
             const rect = i.el.getBoundingClientRect();
             const applied = parseFloat(i.el.style.getPropertyValue("--nm-px")) || 0;
             // Undo our own translate so the element's motion never feeds back.

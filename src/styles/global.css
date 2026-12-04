@@ -1,4 +1,4 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -480,11 +480,11 @@ details.faq-nm p {
 }
 
 /* Parallax layers. JS writes --nm-px as a px translate inside one rAF pass.
-   Do not put data-reveal or transform utilities (hover, rotate, translate) on the
-   same element, they would fight over the transform property. */
+   Parallax uses the standalone CSS `translate` property, so it composes safely
+   with `transform` used by data-reveal, hover states, and utilities. */
 [data-parallax] {
-  transform: translate3d(0, var(--nm-px, 0px), 0);
-  will-change: transform;
+  translate: 0 var(--nm-px, 0px);
+  will-change: translate;
 }
 
 /* Rich article typography */
@@ -694,6 +694,7 @@ details.faq-nm p {
   }
   [data-parallax] {
     transform: none !important;
+    translate: none !important;
     will-change: auto;
   }
 }
@@ -714,6 +715,7 @@ details.faq-nm p {
   }
   [data-parallax] {
     transform: none !important;
+    translate: none !important;
     will-change: auto;
   }
 }
@@ -863,7 +865,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
     background-color var(--dur-2) ease;
 }
 .card-hover { cursor: pointer; }
-.card-hover:hover, .hover-lift:hover { transform: translateY(-4px); box-shadow: var(--nm-shadow-lift); }
+.card-hover:hover, .hover-lift:hover { box-shadow: var(--nm-shadow-lift); }
+.card-hover:not([data-reveal]):hover, .hover-lift:not([data-reveal]):hover { transform: translateY(-4px); }
 .card-hover:not([data-reveal]):hover, .hover-lift:not([data-reveal]):hover { border-color: color-mix(in oklab, var(--nm-rose) 35%, var(--nm-line)); }
 
 /* Kartu kaca premium. */
