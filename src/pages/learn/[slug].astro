@@ -825,7 +825,7 @@ const faqSchema = {
   });
 
   // ---- Catatan ----
-  const noteEl = document.getElementById("nm-note") as HTMLTextAreaElement | null;
+  const noteEl = document.getElementById("nm-note");
   if (noteEl) {
     try {
       noteEl.value = localStorage.getItem(noteKey) || "";
@@ -860,7 +860,7 @@ const faqSchema = {
       return [];
     }
   }
-  const evalInputs = Array.from(document.querySelectorAll<HTMLInputElement>("[data-eval]"));
+  const evalInputs = Array.from(document.querySelectorAll("[data-eval]"));
   const savedEval = readEval();
   evalInputs.forEach((inp) => {
     const idx = Number(inp.getAttribute("data-eval"));
@@ -879,7 +879,7 @@ const faqSchema = {
   });
 
   // ---- Navigasi kelas di mobile ----
-  const courseNav = document.getElementById("nm-course-nav") as HTMLDetailsElement | null;
+  const courseNav = document.getElementById("nm-course-nav");
   if (courseNav && window.innerWidth < 1024) courseNav.open = false;
 
   window.addEventListener("nm-lang", () => {

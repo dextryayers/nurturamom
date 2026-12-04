@@ -8,6 +8,33 @@ const totalMinutes = allLessons.reduce((sum, l) => sum + l.minutes, 0);
 const firstLesson = allLessons[0];
 const totalThemes = learnThemes.length;
 const totalLessons = allLessons.length;
+
+const steps = [
+  {
+    n: "01",
+    icon: "lucide:compass",
+    title: "Pilih tema",
+    titleEn: "Pick a theme",
+    desc: "Mulai dari tema yang paling dekat dengan kondisi Anda sekarang.",
+    descEn: "Start with the theme closest to your current stage.",
+  },
+  {
+    n: "02",
+    icon: "lucide:book-open-check",
+    title: "Baca satu modul",
+    titleEn: "Read one module",
+    desc: "Catat hal yang ingin ditanyakan saat kontrol berikutnya.",
+    descEn: "Note what you want to ask at your next checkup.",
+  },
+  {
+    n: "03",
+    icon: "lucide:badge-check",
+    title: "Tandai selesai",
+    titleEn: "Mark it done",
+    desc: "Progres tersimpan di perangkat ini tanpa perlu akun.",
+    descEn: "Progress is saved on this device without an account.",
+  },
+];
 ---
 
 <BaseLayout
@@ -111,6 +138,40 @@ const totalLessons = allLessons.length;
           <div class="nm-learn-fill" id="nm-learn-bar" style="width: 0%"></div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- ================= CARA BELAJAR ================= -->
+  <section class="container-nm mt-10" aria-labelledby="nm-learn-how">
+    <div class="nm-learn-section-head" data-reveal>
+      <div>
+        <span class="nm-learn-kicker nm-learn-kicker--plain">
+          <Icon name="lucide:route" class="h-3.5 w-3.5" aria-hidden="true" />
+          <span data-en="How it works">Cara belajar</span>
+        </span>
+        <h2 id="nm-learn-how" class="nm-learn-h2" data-en="Three short steps">Tiga langkah singkat</h2>
+        <p class="nm-learn-section-sub" data-en="A calm rhythm, one module at a time.">Ritme tenang, satu modul setiap kali.</p>
+      </div>
+    </div>
+
+    <div class="nm-stack nm-learn-steps mt-5" data-scroll-stack>
+      {
+        steps.map((s, i) => (
+          <div class="nm-stack-item" style={`--nm-stack-i:${i}`}>
+            <div class="nm-stack-card nm-learn-step">
+              <span class="nm-learn-step-num" aria-hidden="true">{s.n}</span>
+              <span class="nm-learn-step-ic" aria-hidden="true">
+                <Icon name={s.icon} class="h-5 w-5" />
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="nm-learn-step-title" data-en={s.titleEn}>{s.title}</span>
+                <span class="nm-learn-step-desc" data-en={s.descEn}>{s.desc}</span>
+              </span>
+              <Icon name="lucide:arrow-down-right" class="nm-learn-step-arrow" aria-hidden="true" />
+            </div>
+          </div>
+        ))
+      }
     </div>
   </section>
 
@@ -599,6 +660,76 @@ const totalLessons = allLessons.length;
   }
   .nm-learn-more {
     padding-bottom: 0.2rem;
+  }
+
+  /* ---------- cara belajar ---------- */
+  .nm-learn-steps {
+    max-width: 780px;
+  }
+  .nm-learn-step {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border: 1px solid var(--nm-line);
+    border-radius: 20px;
+    background: var(--nm-surface);
+    box-shadow: var(--nm-shadow);
+    padding: 1.05rem 1.25rem;
+  }
+  .nm-learn-step-num {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    color: var(--nm-raspberry);
+    font-variant-numeric: tabular-nums;
+  }
+  .nm-learn-step-ic {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: var(--nm-sage-pale);
+    color: var(--nm-pine);
+  }
+  .nm-learn-step-title {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--nm-heading);
+  }
+  .nm-learn-step-desc {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--nm-muted);
+  }
+  .nm-learn-step-arrow {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    color: var(--nm-muted);
+    transition:
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      color 0.3s ease;
+  }
+  .nm-learn-step:hover .nm-learn-step-arrow {
+    transform: translate(2px, 2px);
+    color: var(--nm-raspberry);
+  }
+  @media (max-width: 520px) {
+    .nm-learn-step {
+      gap: 0.75rem;
+      padding: 0.95rem 1rem;
+    }
+    .nm-learn-step-num {
+      display: none;
+    }
+    .nm-learn-step-arrow {
+      display: none;
+    }
   }
 
   /* ---------- theme grid ---------- */

@@ -118,7 +118,9 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  /* `hidden` as fallback, `clip` in modern browsers so sticky still works. */
   overflow-x: hidden;
+  overflow-x: clip;
   min-height: 100vh;
 }
 
@@ -485,6 +487,86 @@ details.faq-nm p {
 [data-parallax] {
   translate: 0 var(--nm-px, 0px);
   will-change: translate;
+}
+
+/* ============ Scroll stack: sticky card deck ============ */
+/* Sticky positioning does the stacking. The JS only adds a light depth scale
+   on the card that is being covered, never on the sticky wrapper. */
+.nm-stack {
+  position: relative;
+  isolation: isolate;
+}
+.nm-stack-item + .nm-stack-item {
+  margin-top: 1.25rem;
+}
+.nm-stack-card {
+  position: relative;
+  transform-origin: 50% 0%;
+  scale: var(--nm-stack-scale, 1);
+}
+.nm-stack-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  height: 2px;
+  border-radius: 20px 20px 0 0;
+  background: linear-gradient(90deg, var(--nm-rose), var(--nm-sage));
+  opacity: 0.55;
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  .nm-stack::after {
+    content: "";
+    display: block;
+    height: var(--nm-stack-tail, clamp(64px, 10vh, 120px));
+  }
+  .nm-stack-item {
+    position: sticky;
+    top: calc(88px + var(--nm-stack-i, 0) * 14px);
+    z-index: calc(1 + var(--nm-stack-i, 0));
+    margin-bottom: 1.75rem;
+  }
+  .nm-stack-item + .nm-stack-item {
+    margin-top: 0;
+  }
+  .nm-stack-item:last-child {
+    margin-bottom: 0;
+  }
+  .nm-stack-ready .nm-stack-card {
+    will-change: scale;
+  }
+}
+@media (max-width: 767px) {
+  .nm-stack-card {
+    scale: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nm-stack::after {
+    display: none;
+  }
+  .nm-stack-item {
+    position: static;
+    z-index: auto;
+    margin-bottom: 0;
+  }
+  .nm-stack-card {
+    scale: none !important;
+  }
+}
+@media print {
+  .nm-stack::after {
+    display: none;
+  }
+  .nm-stack-item {
+    position: static !important;
+    margin: 0 0 12px;
+    z-index: auto;
+  }
+  .nm-stack-card {
+    scale: none !important;
+  }
 }
 
 /* Rich article typography */
